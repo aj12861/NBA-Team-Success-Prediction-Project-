@@ -53,6 +53,7 @@ summary(baseline_model)$adj.r.squared
 ## Going beyond the baseline
 
 **Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
+
 **To expand upon the baseline, we will use two methods to improve our model: a BIC best subsets model and a natural cubic spline basis model. We chose these methods because they both improve the baseline model in different ways. The BIC best subsets simplifies the model, while the n-spline basis makes the model more flexible and specific.**
 
 ### Replace with a question or finding
@@ -76,7 +77,13 @@ summary(baseline_model)$adj.r.squared
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
 ```{r}
-# Implement the verified extension or show its most useful result.
+library(splines)
+library(broom)
+nba_knots <- unname(quantile(nba$Net_Rating, probs = c(1/4, 1/2, 3/4)))
+nspline_model <- lm(
+  Winning_Percentage ~ ns(Net_Rating, df = 5, knots = nba_knots),
+  data = nba
+)
 ```
 
 Details are in the [AI-use record](ai-use.qmd).
