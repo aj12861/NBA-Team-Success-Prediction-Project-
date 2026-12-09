@@ -24,6 +24,10 @@ We pulled our data from basketball-reference.com where anyone can access public 
 
 **Describe and justify a simple course-based baseline regression model. Interpret the result that best establishes the rest of the story, including its direction, magnitude, scale, and uncertainty. Explain one limitation or unresolved pattern that motivates deeper analysis.**
 
+**We will start with a baseline model that uses all seven potential predictor candidates compared with winning percentage. This will gives us a good idea of the relationships between each predictor and winning percentage when other predictors are held constant.**
+
+One limitation with this model is the fact that there are 7 predictors and only 30 teams. This can make coefficient estimates unstable, especially if some predictors are strongly correlated. We could improve this model by checking multicollinearity and using variance inflation factors. Another potential solution would be to compare the full model with a simpler model that uses less variables. This could help decide whether the model can explain team performance with fewer, more efficient, and interpretable variables.
+
 ```{r}
 {r}
 library(readr)
