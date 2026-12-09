@@ -68,17 +68,9 @@ summary(baseline_model)$adj.r.squared
 # Analysis code for this part.
 ```
 
-### Replace with another question or finding
+### What does flexibility bring to the table?
 
 **Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
-
-```{r}
-# Analysis code for this part.
-```
-
-## A new direction with AI
-
-**Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
 ```{r}
 library(splines)
@@ -88,6 +80,14 @@ nspline_model <- lm(
   Winning_Percentage ~ ns(Net_Rating, df = 5, knots = nba_knots),
   data = nba
 )
+```
+
+## A new direction with AI
+
+**Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
+
+```{r}
+
 ```
 
 Details are in the [AI-use record](ai-use.qmd).
