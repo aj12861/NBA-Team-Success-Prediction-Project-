@@ -30,8 +30,10 @@ library(readr)
 library(tidyverse)
 library(dplyr)
 
-# Load NBA data
-nba <- read_csv("D:/Johnson - BYU/Johnson - Fall 2026/STAT 330/Final Project/NBA Team Success Prediction/nba_team_stats_2025_26.csv")
+# Load NBA datanba <- read_csv("C:/Users/ajohn/OneDrive/Desktop/Johnson - BYU/Johnson - Fall 2026/STAT 330/Final Project/NBA Team Success Prediction/nba_team_stats_2025_26.csv") %>%
+       mutate(
+    Winning_Percentage = Wins / (Wins + Losses)
+             )
 
 # Quick preview of data
 head(nba)
