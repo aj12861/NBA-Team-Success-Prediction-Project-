@@ -25,7 +25,23 @@ We pulled our data from basketball-reference.com where anyone can access public 
 **Describe and justify a simple course-based baseline regression model. Interpret the result that best establishes the rest of the story, including its direction, magnitude, scale, and uncertainty. Explain one limitation or unresolved pattern that motivates deeper analysis.**
 
 ```{r}
-# Load packages and data, document preparation, and fit the baseline.
+{r}
+library(readr)
+library(tidyverse)
+library(dplyr)
+
+# Load NBA data
+nba <- read_csv("D:/Johnson - BYU/Johnson - Fall 2026/STAT 330/Final Project/NBA Team Success Prediction/nba_team_stats_2025_26.csv")
+
+# Quick preview of data
+head(nba)
+dim(nba)
+# Build model
+baseline_model <- lm( Winning_Percentage ~ Offensive_Rating + Defensive_Rating + Offensive_eFG_Percentage + Pace + Offensive_Turnover_Percentage + Offensive_Offensive_Rebound_Percentage + Defensive_Defensive_Rebound_Percentage, data = nba)
+# Display coefficients and r2/adjr2
+summary(baseline_model)$coefficients
+summary(baseline_model)$r.squared
+summary(baseline_model)$adj.r.squared
 ```
 
 ```{r}
@@ -35,6 +51,7 @@ We pulled our data from basketball-reference.com where anyone can access public 
 ## Going beyond the baseline
 
 **Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
+**To expand upon the baseline, we will use two methods to improve our model: a BIC best subsets model and a natural cubic spline basis model. We chose these methods because they both improve the baseline model in different ways. The BIC best subsets simplifies the model, while the n-spline basis makes the model more flexible and specific.**
 
 ### Replace with a question or finding
 
