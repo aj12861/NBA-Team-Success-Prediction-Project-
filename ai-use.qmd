@@ -4,8 +4,6 @@ description: "A concise record of AI-supported work on this project."
 author: "Aiden Johnson & Zane Gray"
 ---
 
-This page is a work log, not a second report. Short bullets are welcome. It is separate from the final case study and does not count toward the 750 to 1,000 word range.
-
 ## Starting point
 
 **ClaudeAI: 11/9/2026**
