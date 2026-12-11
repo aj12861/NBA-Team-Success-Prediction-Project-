@@ -84,12 +84,139 @@ glance(baseline_model) %>%
 
 **To expand upon the baseline, we will use two methods to improve our model: a BIC best subsets model and a natural cubic spline basis model. We chose these methods because they both improve the baseline model in different ways. The BIC best subsets simplifies the model, while the natural cubic spline basis makes the model more flexible.**
 
-### Replace with a question or finding
+### Are there any redundant predictors in our baseline model that can be omitted?
 
-**Present one method and its most useful evidence.**
+**We will use cross-validation, AIC, BIC, and best subsets to determine if a simpler model is best for prediction.**
 
 ```{r}
-# Analysis code for this part.
+# Calculate VIF of baseline
+vif_tbl <- tibble(
+  Predictor = names(vif(baseline_model)),
+  VIF = as.numeric(vif(baseline_model))
+) |>
+  arrange(desc(VIF))
+
+knitr::kable(vif_tbl, digits = 2)
+
+# Best-subsets
+predictors <- c(
+  "Offensive_Rating",
+  "Defensive_Rating",
+  "Offensive_eFG_Percentage",
+  "Pace",
+  "Offensive_Turnover_Percentage",
+  "Offensive_Offensive_Rebound_Percentage",
+  "Defensive_Defensive_Rebound_Percentage"
+)
+
+full_formula   <- reformulate(predictors, response = "Winning_Percentage")
+
+best_sub <- regsubsets(full_formula, data = nba, nvmax = length(predictors))
+sub_sum  <- summary(best_sub)
+n <- nrow(nba)
+
+subset_results <- map_dfr(seq_along(predictors), function(k) {
+  vars <- names(which(sub_sum$which[k, -1]))
+  fit  <- lm(reformulate(vars, "Winning_Percentage"), data = nba)
+  df   <- attr(logLik(fit), "df")
+  tibble(
+    n_predictors = k,
+    formula_str  = paste("Winning_Percentage ~", paste(vars, collapse = " + ")),
+    adj_R2 = summary(fit)$adj.r.squared,
+    AIC    = AIC(fit),
+    AICc   = AIC(fit) + 2 * df * (df + 1) / (n - df - 1),
+    BIC    = BIC(fit),
+    Cp     = sub_sum$cp[k]
+  )
+})
+
+subset_results |>
+  select(-formula_str) |>
+  knitr::kable(digits = 2)
+
+# CV Functions
+loocv_rmse <- function(fit) {
+  sqrt(mean((residuals(fit) / (1 - hatvalues(fit)))^2))
+}
+
+kfold_rmse <- function(formula, data, k = 5, reps = 20, seed = 330) {
+  set.seed(seed)
+  mean(replicate(reps, {
+    folds  <- sample(rep(1:k, length.out = nrow(data)))
+    sq_err <- numeric(nrow(data))
+    for (f in 1:k) {
+      fit  <- lm(formula, data = data[folds != f, ])
+      pred <- predict(fit, newdata = data[folds == f, ])
+      sq_err[folds == f] <- (data$Winning_Percentage[folds == f] - pred)^2
+    }
+    sqrt(mean(sq_err))
+  }))
+}
+
+# CV Results
+cv_results <- subset_results |>
+  mutate(
+    LOOCV_RMSE = map_dbl(formula_str, ~ loocv_rmse(lm(as.formula(.x), data = nba))),
+    KFold_RMSE = map_dbl(formula_str, ~ kfold_rmse(as.formula(.x), nba))
+  )
+
+cv_results |>
+  select(n_predictors, adj_R2, BIC, AICc, LOOCV_RMSE, KFold_RMSE) |>
+  knitr::kable(digits = 4)
+
+# Model selection
+cv_results |>
+  mutate(Cp_target = n_predictors + 1, Cp_gap = Cp - Cp_target) |>
+  select(n_predictors, Cp, Cp_target, Cp_gap) |>
+  knitr::kable(digits = 2)
+
+# Final Model
+chosen_k    <- which.min(cv_results$BIC)
+final_formula <- as.formula(cv_results$formula_str[chosen_k])
+final_model   <- lm(final_formula, data = nba)
+
+final_formula
+summary(final_model)
+
+# Do the dropped predictors add anything jointly?
+anova(final_model, baseline_model)
+
+# Any leftover collinearity? (needs at least 2 predictors)
+if (length(coef(final_model)) > 2) vif(final_model)
+
+# Compare coefficients
+bind_rows(
+  tidy(baseline_model, conf.int = TRUE) |> mutate(Model = "Baseline (7 predictors)"),
+  tidy(final_model,    conf.int = TRUE) |> mutate(Model = "Final")
+) |>
+  filter(term != "(Intercept)") |>
+  select(Model, term, estimate, conf.low, conf.high, p.value) |>
+  knitr::kable(digits = 4)
+
+# Fit summary side by side
+bind_rows(
+  glance(baseline_model) |> mutate(Model = "Baseline"),
+  glance(final_model)    |> mutate(Model = "Final")
+) |>
+  select(Model, r.squared, adj.r.squared, sigma, AIC, BIC) |>
+  knitr::kable(digits = 4)
+
+# Final model tests and diagnostics
+par(mfrow = c(2, 2))
+plot(final_model)
+par(mfrow = c(1, 1))
+
+shapiro.test(residuals(final_model))
+ncvTest(final_model)
+
+# Influential teams
+cooks <- cooks.distance(final_model)
+nba |>
+  mutate(cooks_d = cooks) |>
+  arrange(desc(cooks_d)) |>
+  select(Team, Winning_Percentage, cooks_d) |>
+  slice_head(n = 5) |>
+  knitr::kable(digits = 3)
 ```
 
 ### What does flexibility bring to the table?
@@ -127,10 +254,103 @@ ggplot(nba, aes(Offensive_Rating, Winning_Percentage)) +
 
 ## A new direction with AI
 
-**Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
+**Our best-subsets work suggests that offensive rating, defensive rating, and eFG% are enough, but with only 30 teams and a VIF of 20.6 for offensive rating, the OLS estimates and p-values are fragile (eFG% sits right at p = 0.052). We used AI support to fit a Bayesian regression with a shrinkage (horseshoe) prior, which pulls weak coefficients toward zero and reports full uncertainty instead of a single p-value. This addresses the same question of which predictors matter, and compares directly against our OLS baseline and our three-predictor model.**
 
 ```{r}
+# Bayes-Fit
+# Exact Bayesian linear regression: beta | sigma2 ~ N(0, sigma2 * tau^2 * I), sigma2 ~ InvGamma(a0, b0).
+# The intercept gets a flat prior. tau is in units of sigma: tau = 1 means a prior SD of one residual SD per 1 SD of a predictor.
+X_std <- scale(as.matrix(nba[, predictors]))
+y     <- nba$Winning_Percentage
 
+bayes_lm <- function(X, y, tau, a0 = 0.001, b0 = 0.001, draws = 4000, seed = 330) {
+  set.seed(seed)
+  X <- cbind(Intercept = 1, X)
+  n <- nrow(X); p <- ncol(X)
+  Vn <- solve(crossprod(X) + diag(c(0, rep(1 / tau^2, p - 1))))
+  mn <- drop(Vn %*% crossprod(X, y))
+  an <- a0 + n / 2
+  bn <- b0 + 0.5 * (sum(y^2) - sum(mn * (solve(Vn) %*% mn)))
+  sigma2 <- 1 / rgamma(draws, shape = an, rate = bn)
+  beta <- t(sapply(sigma2, function(s) MASS::mvrnorm(1, mn, s * Vn)))
+  colnames(beta) <- colnames(X)
+  list(beta = beta, sigma2 = sigma2, X = X, y = y, Vn = Vn, mn = mn)
+}
+
+bayes_main  <- bayes_lm(X_std, y, tau = 2)
+bayes_tight <- bayes_lm(X_std, y, tau = 0.5)
+bayes_wide  <- bayes_lm(X_std, y, tau = 10)
+```
+
+```{r}
+# Bayes-result
+ols_std <- lm(y ~ X_std)
+ols_ci  <- confint(ols_std, level = 0.90)[paste0("X_std", predictors), ]
+draws   <- bayes_main$beta[, predictors]
+
+bind_rows(
+  tibble(Predictor = predictors, Method = "OLS (90% CI)",
+         Estimate = coef(ols_std)[paste0("X_std", predictors)],
+         Lower = ols_ci[, 1], Upper = ols_ci[, 2]),
+  tibble(Predictor = predictors, Method = "Bayesian shrinkage prior (90% interval)",
+         Estimate = colMeans(draws),
+         Lower = apply(draws, 2, quantile, 0.05),
+         Upper = apply(draws, 2, quantile, 0.95))
+) |>
+  ggplot(aes(Estimate, Predictor, color = Method)) +
+  geom_pointrange(aes(xmin = Lower, xmax = Upper),
+                  position = position_dodge(width = 0.5)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(x = "Change in winning percentage per 1 SD of predictor", y = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+# Bayes-checks
+# Check 1: posterior predictive check (simulated vs. observed winning percentages)
+b <- bayes_main
+y_rep <- sapply(1:100, function(i) {
+  drop(b$X %*% b$beta[i, ]) + rnorm(length(y), 0, sqrt(b$sigma2[i]))
+})
+plot(density(y), lwd = 2, main = "Posterior predictive check", xlab = "Winning percentage",
+     ylim = c(0, max(density(y)$y, apply(y_rep, 2, function(v) max(density(v)$y)))))
+for (i in 1:50) lines(density(y_rep[, i]), col = rgb(0.2, 0.4, 0.8, 0.15))
+lines(density(y), lwd = 2)
+legend("topright", c("Observed", "Simulated"), lwd = c(2, 1),
+       col = c("black", rgb(0.2, 0.4, 0.8)), bty = "n")
+
+# Check 2: exact leave-one-out RMSE for the Bayesian posterior mean (same idea as your LOOCV chunk)
+loo_rmse_bayes <- function(fit) {
+  H <- fit$X %*% fit$Vn %*% t(fit$X)
+  sqrt(mean(((fit$y - H %*% fit$y) / (1 - diag(H)))^2))
+}
+
+tibble(
+  Model = c("OLS, 7 predictors", "OLS, 3 predictors (Extension A)",
+            "Bayesian, tau = 0.5", "Bayesian, tau = 2", "Bayesian, tau = 10"),
+  LOOCV_RMSE = c(loocv_rmse(baseline_model), loocv_rmse(final_model),
+                 loo_rmse_bayes(bayes_tight), loo_rmse_bayes(bayes_main),
+                 loo_rmse_bayes(bayes_wide))
+) |>
+  knitr::kable(digits = 4)
+```
+
+```{r}
+# Prior-sensitivity
+sens_row <- function(fit, label, term = "Defensive_Rating") {
+  d <- fit$beta[, term]
+  tibble(Prior = label, Mean = mean(d),
+         Lower90 = quantile(d, 0.05), Upper90 = quantile(d, 0.95))
+}
+
+bind_rows(
+  sens_row(bayes_tight, "Tighter (tau = 0.5)"),
+  sens_row(bayes_main,  "Main (tau = 2)"),
+  sens_row(bayes_wide,  "Wider (tau = 10)")
+) |>
+  knitr::kable(digits = 3,
+               caption = "Defensive rating coefficient (per 1 SD) under three priors")
 ```
 
 Details are in the [AI-use record](ai-use.qmd).
