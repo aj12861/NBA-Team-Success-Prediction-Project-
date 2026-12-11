@@ -41,7 +41,16 @@ nba <- read_csv("C:/Users/ajohn/OneDrive/Desktop/Johnson - BYU/Johnson - Fall 20
 head(nba)
 dim(nba)
 # Build model
-baseline_model <- lm( Winning_Percentage ~ Offensive_Rating + Defensive_Rating + Offensive_eFG_Percentage + Pace + Offensive_Turnover_Percentage + Offensive_Offensive_Rebound_Percentage + Defensive_Defensive_Rebound_Percentage, data = nba)
+baseline_model <- lm(Winning_Percentage ~ 
+                     Offensive_Rating + 
+                     Defensive_Rating + 
+                     Offensive_eFG_Percentage + 
+                     Pace + 
+                     Offensive_Turnover_Percentage + 
+                     Offensive_Offensive_Rebound_Percentage + 
+                     Defensive_Defensive_Rebound_Percentage, 
+                     data = nba
+                    )
 ```
 
 ```{r}
