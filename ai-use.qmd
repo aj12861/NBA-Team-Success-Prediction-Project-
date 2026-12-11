@@ -59,8 +59,10 @@ The Bayesian model is a comparator and supporting check. The three-predictor OLS
 
 ## Independent verification
 
-1.  **Check and result:** Replace with an official source, diagnostic, simulation, manual calculation, comparison with a known method, or another suitable check.
-2.  **Check and result:** Replace with a different check and what you learned.
+1.  **Check and result:** https://projecteuclid.org/journals/annals-of-statistics/volume-42/issue-2/Bayesian-variable-selection-with-shrinking-and-diffusing-priors/10.1214/14-AOS1207.pdf 
+Based on the evidence found this revised journal from the University of Michigan the AI suggested a reasonable model that would be applicable to our scenario. In the journal it discusses some use cases and limitations of a bayesian regression model with shrinkage priors. 
+2.  **Check and result:** https://jorismulder.com/wp-content/uploads/2021/01/vanerp_shrinkage-priors_jmp.pdf
+Here is another journal written by Sara Van Erp et al, it discusses similar topics and relates similar content to the prior journal. The evidence found in this journal suggests that the model and extension suggested by AI would be applicable to our research question, the limitations of our data, and the questions we had after our preliminary evaluations.
 
 Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
 
