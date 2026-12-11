@@ -305,48 +305,48 @@ bind_rows(
 ```{r}
 # Bayes-checks
 # Check 1: posterior predictive check (simulated vs. observed winning percentages)
-b <- bayes_main
-y_rep <- sapply(1:100, function(i) {
-  drop(b$X %*% b$beta[i, ]) + rnorm(length(y), 0, sqrt(b$sigma2[i]))
-})
-plot(density(y), lwd = 2, main = "Posterior predictive check", xlab = "Winning percentage",
-     ylim = c(0, max(density(y)$y, apply(y_rep, 2, function(v) max(density(v)$y)))))
-for (i in 1:50) lines(density(y_rep[, i]), col = rgb(0.2, 0.4, 0.8, 0.15))
-lines(density(y), lwd = 2)
-legend("topright", c("Observed", "Simulated"), lwd = c(2, 1),
-       col = c("black", rgb(0.2, 0.4, 0.8)), bty = "n")
+#b <- bayes_main
+#y_rep <- sapply(1:100, function(i) {
+#  drop(b$X %*% b$beta[i, ]) + rnorm(length(y), 0, sqrt(b$sigma2[i]))
+#})
+#plot(density(y), lwd = 2, main = "Posterior predictive check", xlab = "Winning percentage",
+#     ylim = c(0, max(density(y)$y, apply(y_rep, 2, function(v) max(density(v)$y)))))
+#for (i in 1:50) lines(density(y_rep[, i]), col = rgb(0.2, 0.4, 0.8, 0.15))
+#lines(density(y), lwd = 2)
+#legend("topright", c("Observed", "Simulated"), lwd = c(2, 1),
+#       col = c("black", rgb(0.2, 0.4, 0.8)), bty = "n")
 
 # Check 2: exact leave-one-out RMSE for the Bayesian posterior mean (same idea as your LOOCV chunk)
-loo_rmse_bayes <- function(fit) {
-  H <- fit$X %*% fit$Vn %*% t(fit$X)
-  sqrt(mean(((fit$y - H %*% fit$y) / (1 - diag(H)))^2))
-}
+#loo_rmse_bayes <- function(fit) {
+#  H <- fit$X %*% fit$Vn %*% t(fit$X)
+#  sqrt(mean(((fit$y - H %*% fit$y) / (1 - diag(H)))^2))
+#}
 
-tibble(
-  Model = c("OLS, 7 predictors", "OLS, 3 predictors (Extension A)",
-            "Bayesian, tau = 0.5", "Bayesian, tau = 2", "Bayesian, tau = 10"),
-  LOOCV_RMSE = c(loocv_rmse(baseline_model), loocv_rmse(final_model),
-                 loo_rmse_bayes(bayes_tight), loo_rmse_bayes(bayes_main),
-                 loo_rmse_bayes(bayes_wide))
-) |>
-  knitr::kable(digits = 4)
+#tibble(
+#  Model = c("OLS, 7 predictors", "OLS, 3 predictors (Extension A)",
+#            "Bayesian, tau = 0.5", "Bayesian, tau = 2", "Bayesian, tau = 10"),
+#  LOOCV_RMSE = c(loocv_rmse(baseline_model), loocv_rmse(final_model),
+#                 loo_rmse_bayes(bayes_tight), loo_rmse_bayes(bayes_main),
+#                 loo_rmse_bayes(bayes_wide))
+#) |>
+#  knitr::kable(digits = 4)
 ```
 
 ```{r}
 # Prior-sensitivity
-sens_row <- function(fit, label, term = "Defensive_Rating") {
-  d <- fit$beta[, term]
-  tibble(Prior = label, Mean = mean(d),
-         Lower90 = quantile(d, 0.05), Upper90 = quantile(d, 0.95))
-}
+#sens_row <- function(fit, label, term = "Defensive_Rating") {
+#  d <- fit$beta[, term]
+#  tibble(Prior = label, Mean = mean(d),
+#         Lower90 = quantile(d, 0.05), Upper90 = quantile(d, 0.95))
+#}
 
-bind_rows(
-  sens_row(bayes_tight, "Tighter (tau = 0.5)"),
-  sens_row(bayes_main,  "Main (tau = 2)"),
-  sens_row(bayes_wide,  "Wider (tau = 10)")
-) |>
-  knitr::kable(digits = 3,
-               caption = "Defensive rating coefficient (per 1 SD) under three priors")
+#bind_rows(
+#  sens_row(bayes_tight, "Tighter (tau = 0.5)"),
+#  sens_row(bayes_main,  "Main (tau = 2)"),
+#  sens_row(bayes_wide,  "Wider (tau = 10)")
+#) |>
+#  knitr::kable(digits = 3,
+#               caption = "Defensive rating coefficient (per 1 SD) under three priors")
 ```
 
 Details are in the [AI-use record](ai-use.qmd).
