@@ -6,7 +6,7 @@ date: last-modified
 description: "Measuring how statistics such as offensive/defensive ratings, eFG%, rebounding, pace, and turnovers are related to winning."
 ---
 
-**Narrative word count:** 1200
+**Narrative word count:** 1080
 
 ## The question
 
