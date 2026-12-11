@@ -41,8 +41,8 @@ nba <- read_csv("data/nba_team_stats_2025_26.csv") %>%
              )
 
 # Quick preview of data
-head(nba)
-dim(nba)
+#head(nba)
+#dim(nba)
 # Build model
 baseline_model <- lm(Winning_Percentage ~ 
                      Offensive_Rating + 
