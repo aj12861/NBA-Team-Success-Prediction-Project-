@@ -87,7 +87,9 @@ glance(baseline_model) %>%
 
 ### Are there any redundant predictors in our baseline model that can be omitted?
 
-**We will use cross-validation, AIC, BIC, and best subsets to determine if a simpler model is best for prediction.**
+Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. Every criterion we examined (AIC, AICc, BIC, adjusted R², Mallows' Cp, and both LOOCV and k-fold RMSE) was best at three predictors: offensive rating, defensive rating, and offensive eFG%. That model's LOOCV RMSE was 0.042, compared with 0.050 for the full model, and its adjusted R² was higher (0.945 vs. 0.936) despite using four fewer predictors. A nested F-test found no evidence that pace, turnovers, or either rebounding rate adds anything jointly (F = 0.09, p = 0.98).
+
+Dropping the four predictors removed the collinearity (all VIFs below 3.5) and cut the standard error on offensive rating from 0.0107 to 0.0041, so offensive rating became clearly significant (p < 0.001). The defensive rating coefficient did not move (−0.0265 in both models). Holding the other two predictors fixed, allowing one more point per 100 possessions is associated with a 2.7 percentage point drop in winning percentage (about 2.2 wins over 82 games), and scoring one more point per 100 possessions with a 2.1 point gain (about 1.7 wins). Residual diagnostics looked acceptable (Shapiro-Wilk p = 0.98, non-constant variance test p = 0.89), although the Lakers had the largest Cook's distance (0.23). One caution is that the best two-predictor model was nearly as good (BIC differs by about 1), so the case for including eFG% is the weakest part of this result (p = 0.052).
 
 ```{r}
 # Calculate VIF of baseline
@@ -255,7 +257,9 @@ ggplot(nba, aes(Offensive_Rating, Winning_Percentage)) +
 
 ## A new direction with AI
 
-**Our best-subsets work suggests that offensive rating, defensive rating, and eFG% are enough, but with only 30 teams and a VIF of 20.6 for offensive rating, the OLS estimates and p-values are fragile (eFG% sits right at p = 0.052). We used AI support to fit a Bayesian regression with a shrinkage (horseshoe) prior, which pulls weak coefficients toward zero and reports full uncertainty instead of a single p-value. This addresses the same question of which predictors matter, and compares directly against our OLS baseline and our three-predictor model.**
+To check the subset-selection conclusions from a different angle, we fit a Bayesian linear regression with a normal shrinkage prior on standardized predictors (equivalent to ridge regression). Defensive rating was the one effect that was clear under every method and every prior: its posterior mean was about −0.09 per standard deviation (90% interval −0.109 to −0.074), nearly identical to OLS. Shrinkage mattered most for the overlapping offensive measures. The interval for offensive rating, which includes zero under OLS, [moved to just exclude zero] [check], and the eFG% interval sat right at the edge of zero, while pace, turnovers, and both rebounding rates stayed centered near zero under both methods. This agrees with best subsets about which predictors carry the signal.
+
+The conclusion about defensive rating was not sensitive to the prior: its estimate ranged from −0.078 (tighter prior) to −0.093 (wider prior), with intervals that stayed well below zero. The posterior predictive check showed simulated winning percentages that broadly matched the observed distribution, though the simulations smooth over the dip between the two humps in the observed data. For prediction, the Bayesian models (LOOCV RMSE 0.048 to 0.050) improved slightly on the seven-predictor OLS model (0.0497) but did not beat the three-predictor OLS model (0.0420). That model was selected using the same 30 teams, so its edge is probably somewhat optimistic, but the Bayesian model did not give us a better predictor. Its contribution is the uncertainty picture, not a more accurate model.
 
 ```{r}
 # Bayes-Fit
@@ -358,7 +362,11 @@ Details are in the [AI-use record](ai-use.qmd).
 
 ## What this means
 
-**Answer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them.**
+Defensive and offensive efficiency along with effective field goal percentage are the statistics that best predict a team's winning percentage. They explain about 95% of the variation across the 30 teams, and once they are in the model, pace, turnovers, and rebounding add nothing we can detect. The practical size is meaningful: a one-point difference in defensive rating per 100 possessions is associated with roughly 2.7 percentage points of winning percentage, or about two wins over a season, and offensive rating is associated with a similar-sized gain. The evidence for defensive rating is the strongest result in the project, holding up under OLS, subset selection, and every Bayesian prior we tried. The evidence for eFG% is much weaker (p = 0.052) and should be treated as suggestive.
+
+There are two limitations matter most. First, offensive and defensive rating are essentially points scored and allowed per possession, and they already absorb the effects of shooting, turnovers, and rebounding, so our results do not show that those skills are unimportant. They simply show that the ratings summarize them. For the same reason, the model describes how well statistics summarize a season more than which changes a team could potentially make to improve. Second, we have one season and 30 teams, and we chose our three predictors using the same teams we cross-validated on, so the 0.042 RMSE is probably a little optimistic. These data are observational, so all of our findings are associations and not causal effects.
+
+A sensible next step is to repeat the analysis across several earlier seasons, selecting predictors on the earlier years and testing on 2025-26. That would show whether defensive rating, offensive rating, and eFG% are chosen again and whether the prediction error holds up on data the model never saw.
 
 ## Data and code
 
