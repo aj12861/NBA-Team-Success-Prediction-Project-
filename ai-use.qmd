@@ -18,51 +18,49 @@ Paste the exact prompts that shaped the extension. Include the customized extens
 
 > I am working on a project where I am trying to predict nba team success based on team statistics here is my research question, and some info about the analysis I have already done along with a rendered pdf of our project proposal. I would like your input on potential opportunities for change in the model we have already fit and extensions from it beyond the scope of a intermediate college level course on statistical modeling and multilinear regression. I am creating a regression case study in R and Quarto. My question is \[question\]. The response is \[response and type\], the main predictors are \[predictors\], and my course-based core model is \[model\]. My main result so far is \[result\]. I found this limitation or opportunity: \[need\]. Suggest three feasible extensions that keep the core analysis connected to regression methods taught in my class. One option may be a model not taught in class used as a comparator. For each, explain how it strengthens the same research question, how its result would enter the final case study, the implementation steps, and two ways I could verify it. Do not choose for me. Our research question is: What best predicts a teams performance in a particular season? Our baseline model was built with seven predictors: Offensive/Defensive ratings, eFG percentage, Offensive turnover percentage, offensive/defensive rebound percentages, and pace. Our response variable was winning percentage. Our baseline result was that with the fitted model, the predictors accounted for around 93 to 95 percent of the data with and R\^2 of around 0.952 and an adjusted R\^2 of around 0.936. One main limitation with this core model is the fact that there could be some redundant predictors and we want to find whether or not each predictor is useful in our model.
 
-> With the bayesian regression extension, can you apply it to the full baseline model and also our cross validated model that has used best subsets to compare the most effective and simple model that should be used for prediction of a teams success in this given season and data. Below is attached the preliminary code that was used to create these models and import the data. 
+> With the bayesian regression extension, can you apply it to the full baseline model and also our cross validated model that has used best subsets to compare the most effective and simple model that should be used for prediction of a teams success in this given season and data. Below is attached the preliminary code that was used to create these models and import the data.
 
-## My decisions
+## Our decisions
 
 - **Accepted:** We decided to accept the suggestion of using a bayesian regression model with shrink priors based on the data that we have decided to use. We might also consider the use of ridge and lasso tests to analyze the current predictors we are using and their influence on the model. Verification: Posterior predictive checks (pp_check) to see whether simulated win percentages resemble the observed distribution, plus loo() to compare the Bayesian models against each other on expected out-of-sample fit. A prior sensitivity analysis: rerun with a tighter and a wider prior and confirm the main conclusions (such as defensive rating’s effect) don’t change. With n = 30 the prior can matter, so you should report this either way. Repeat cv.glmnet with many different fold assignments (set seeds) and check whether the selected predictors and λ stay stable. Compare out-of-sample RMSE on identical folds against OLS and the Extension A model. If regularization doesn’t beat OLS predictively, say so honestly.
 
-- **Changed:** What did you adapt to fit your data or goals?
-The original prompt led Claude to suggest the use of the rstanarm, bayesplot, and loo packages in R. When we initially ran the code provided it was taxing on the memory of our laptop and was using external applications to complete the analysis. Thus, we decided to pivot to using simpler bayes methods that are less costly on our hardware. With that change these alterations were also applied: 
-   - Fitting: Before, stan_glm() ran MCMC sampling. Now a formula gives the posterior directly (bayes_lm()), and draws come from rgamma and MASS::mvrnorm.
-   - Prior: Before, a horseshoe prior. Now a normal prior on the coefficients, which is equivalent to ridge.
-   - Prior knob: Before, global_scale = gs, halved or doubled. Now tau set to 0.5, 2, and 10 for tight, main, and wide.
-   - Data inputs: Before, the nba_std data frame and a formula. Now a scaled matrix X_std and a vector y.
-   - Coefficient plot: Same plot, now built from the draws matrix. The OLS terms are named X_std... as a result.
-   - Posterior predictive check: Before, pp_check(). Now a hand-made density overlay of simulated vs. observed winning percentage.
-   - Out-of-sample comparison: Before, loo_compare() (ELPD). Now a LOOCV RMSE table, which lines up with your existing CV chunk.
-   - Prior sensitivity: Before, defensive rating under three horseshoe scales. Now defensive rating under three tau values.
+- **Changed:** What did you adapt to fit your data or goals? The original prompt led Claude to suggest the use of the rstanarm, bayesplot, and loo packages in R. When we initially ran the code provided it was taxing on the memory of our laptop and was using external applications to complete the analysis. Thus, we decided to pivot to using simpler bayes methods that are less costly on our hardware. With that change these alterations were also applied:
 
-- **Rejected or corrected:** 
-With the original methods suggested by Claude to use various applications and packages within R that were costly these details were completely omitted from our final extenstion:
-   - The R-hat convergence check and trace plots. They aren't needed because the posterior is exact and nothing is sampled by a chain.
-   - loo() and the ELPD comparison, including Pareto-k warnings. The LOOCV RMSE table replaces them.
-   - The horseshoe prior. The normal prior is the simpler substitute.
-   - The Bayesian refit of the 3-predictor model (bayes_subset). The LOOCV table now compares the Bayesian fits against your OLS models instead.
-   - Libraries and settings: rstanarm, bayesplot, loo, and options(mc.cores = ...).
-   - The ridge/LASSO material (glmnet paths, seed stability, RMSE on identical folds). I had already left it out of the simple section. You could mention in the write-up that the normal-prior posterior mean is the ridge solution.
-   - The extras from the longer version: the practical-importance and P(positive) table, the all-methods coefficient table, and the per-predictor sensitivity grid.
+  - Fitting: Before, stan_glm() ran MCMC sampling. Now a formula gives the posterior directly (bayes_lm()), and draws come from rgamma and MASS::mvrnorm.
+  - Prior: Before, a horseshoe prior. Now a normal prior on the coefficients, which is equivalent to ridge.
+  - Prior knob: Before, global_scale = gs, halved or doubled. Now tau set to 0.5, 2, and 10 for tight, main, and wide.
+  - Data inputs: Before, the nba_std data frame and a formula. Now a scaled matrix X_std and a vector y.
+  - Coefficient plot: Same plot, now built from the draws matrix. The OLS terms are named X_std... as a result.
+  - Posterior predictive check: Before, pp_check(). Now a hand-made density overlay of simulated vs. observed winning percentage.
+  - Out-of-sample comparison: Before, loo_compare() (ELPD). Now a LOOCV RMSE table, which lines up with your existing CV chunk.
+  - Prior sensitivity: Before, defensive rating under three horseshoe scales. Now defensive rating under three tau values.
 
-**Connection to the final case study:** 
+- **Rejected or corrected:** With the original methods suggested by Claude to use various applications and packages within R that were costly these details were completely omitted from our final extenstion:
+
+  - The R-hat convergence check and trace plots. They aren't needed because the posterior is exact and nothing is sampled by a chain.
+  - loo() and the ELPD comparison, including Pareto-k warnings. The LOOCV RMSE table replaces them.
+  - The horseshoe prior. The normal prior is the simpler substitute.
+  - The Bayesian refit of the 3-predictor model (bayes_subset). The LOOCV table now compares the Bayesian fits against your OLS models instead.
+  - Libraries and settings: rstanarm, bayesplot, loo, and options(mc.cores = ...).
+  - The ridge/LASSO material (glmnet paths, seed stability, RMSE on identical folds). I had already left it out of the simple section. You could mention in the write-up that the normal-prior posterior mean is the ridge solution.
+  - The extras from the longer version: the practical-importance and P(positive) table, the all-methods coefficient table, and the per-predictor sensitivity grid.
+
+**Connection to the final case study:**
 
 The Bayesian shrinkage regression appears in the "A new direction with AI" section of the final page. It contributes one figure, which plots OLS 90% confidence intervals next to Bayesian 90% intervals for all seven predictors. It also contributes a short prior sensitivity table for defensive rating and a LOOCV RMSE comparison.
 
 It strengthens the course-based analysis in three ways:
 
-   - It addresses the redundancy problem from the VIF results. Offensive rating (VIF 20.6) and eFG% (VIF 10.8) overlap, which makes their OLS estimates unstable. The Bayesian intervals show how a shrinkage prior [pulls these two coefficients toward zero / leaves them largely unchanged], and either result is informative about how redundant they are.
-   - It checks the best-subsets conclusion from a different angle. Our three-predictor model (offensive rating, defensive     rating, eFG%) was chosen with AIC, BIC, and CV. If the Bayesian model [agrees that defensive rating is clearly nonzero and that the other four predictors are not distinguishable from zero], that supports the same simplified model without relying on p-values from 30 teams.
-   - It tests whether our conclusions depend on one modeling choice. Fitting with a tighter and a wider prior shows whether the defensive rating effect is robust. [It stayed near X per SD under all three priors.]
+- It addresses the redundancy problem from the VIF results. Offensive rating (VIF 20.6) and eFG% (VIF 10.8) overlap, which makes their OLS estimates unstable. The Bayesian intervals show how a shrinkage prior \[pulls these two coefficients toward zero / leaves them largely unchanged\], and either result is informative about how redundant they are.
+- It checks the best-subsets conclusion from a different angle. Our three-predictor model (offensive rating, defensive rating, eFG%) was chosen with AIC, BIC, and CV. If the Bayesian model \[agrees that defensive rating is clearly nonzero and that the other four predictors are not distinguishable from zero\], that supports the same simplified model without relying on p-values from 30 teams.
+- It tests whether our conclusions depend on one modeling choice. Fitting with a tighter and a wider prior shows whether the defensive rating effect is robust. \[It stayed near X per SD under all three priors.\]
 
 The Bayesian model is a comparator and supporting check. The three-predictor OLS model remains our main interpretable model, since it is the one taught in class and it has the clearest coefficient interpretation for the general managers.
 
 ## Independent verification
 
-1.  **Check and result:** https://projecteuclid.org/journals/annals-of-statistics/volume-42/issue-2/Bayesian-variable-selection-with-shrinking-and-diffusing-priors/10.1214/14-AOS1207.pdf 
-Based on the evidence found this revised journal from the University of Michigan the AI suggested a reasonable model that would be applicable to our scenario. In the journal it discusses some use cases and limitations of a bayesian regression model with shrinkage priors. 
-2.  **Check and result:** https://jorismulder.com/wp-content/uploads/2021/01/vanerp_shrinkage-priors_jmp.pdf
-Here is another journal written by Sara Van Erp et al, it discusses similar topics and relates similar content to the prior journal. The evidence found in this journal suggests that the model and extension suggested by AI would be applicable to our research question, the limitations of our data, and the questions we had after our preliminary evaluations.
+1.  **Check and result:** https://projecteuclid.org/journals/annals-of-statistics/volume-42/issue-2/Bayesian-variable-selection-with-shrinking-and-diffusing-priors/10.1214/14-AOS1207.pdf Based on the evidence found this revised journal from the University of Michigan the AI suggested a reasonable model that would be applicable to our scenario. In the journal it discusses some use cases and limitations of a bayesian regression model with shrinkage priors.
+2.  **Check and result:** https://jorismulder.com/wp-content/uploads/2021/01/vanerp_shrinkage-priors_jmp.pdf Here is another journal written by Sara Van Erp et al, it discusses similar topics and relates similar content to the prior journal. The evidence found in this journal suggests that the model and extension suggested by AI would be applicable to our research question, the limitations of our data, and the questions we had after our preliminary evaluations.
 
 Link or cite verification sources where appropriate. A second AI response does not count as independent verification.
 
