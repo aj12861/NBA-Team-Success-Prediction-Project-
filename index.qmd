@@ -8,10 +8,6 @@ description: "Replace with a brief description for link previews."
 
 **Narrative word count:** Replace with a number from 750 to 1,000.
 
-::: callout-tip
-This template suggests one way to tell the story. You may rename, combine, or reorder headings and add, remove, or move code chunks. Use plots, tables, selected model output, and prose in whatever combination best communicates your evidence. Keep every required part easy to find, use no more than four primary figures or tables, and delete this note and all bold prompts before submitting.
-:::
-
 ## The question
 
 **Which team statistics best predict a team's performance in a particular season?**
@@ -30,6 +26,10 @@ This will gives us a good idea of the relationships between each predictor and w
 library(readr)
 library(tidyverse)
 library(dplyr)
+library(splines)
+library(broom)
+library(knitr)
+library(car)
 
 # Load NBA data
 nba <- read_csv("C:/Users/ajohn/OneDrive/Desktop/Johnson - BYU/Johnson - Fall 2026/STAT 330/Final Project/NBA Team Success Prediction/nba_team_stats_2025_26.csv") %>%
@@ -42,19 +42,38 @@ head(nba)
 dim(nba)
 # Build model
 baseline_model <- lm( Winning_Percentage ~ Offensive_Rating + Defensive_Rating + Offensive_eFG_Percentage + Pace + Offensive_Turnover_Percentage + Offensive_Offensive_Rebound_Percentage + Defensive_Defensive_Rebound_Percentage, data = nba)
-# Display coefficients and r2/adjr2
-summary(baseline_model)$coefficients
-summary(baseline_model)$r.squared
-summary(baseline_model)$adj.r.squared
 ```
 
 ```{r}
-# Show a primary figure or table only if it helps answer the question.
+# Display coefficients and statistics
+vifs <- vif(baseline_model)
+
+coef_table <- tidy(baseline_model) %>%
+  filter(term != "(Intercept)") %>%
+  mutate(
+    VIF     = vifs[term],
+    term    = str_replace_all(term, "_", " "),
+    p.value = format.pval(p.value, digits = 2, eps = 0.001)
+  )
+
+kable(coef_table,
+      digits    = c(0, 4, 4, 2, 0, 1),
+      col.names = c("Predictor", "Estimate", "Std. Error", "t", "p-value", "VIF"),
+      caption   = "Baseline model: coefficients and variance inflation factors")
+glance(baseline_model) %>%
+  mutate(
+    F_test  = sprintf("F(%d, %d) = %.2f", df, df.residual, statistic),
+    p.value = format.pval(p.value, digits = 2, eps = 0.001)
+  ) %>%
+  select(r.squared, adj.r.squared, F_test, p.value) %>%
+  kable(digits    = 3,
+        col.names = c("R²", "Adjusted R²", "Overall F-test", "p-value"),
+        caption   = "Baseline model (7 predictors): overall fit")
 ```
 
 ## Going beyond the baseline
 
-**To expand upon the baseline, we will use two methods to improve our model: a BIC best subsets model and a natural cubic spline basis model. We chose these methods because they both improve the baseline model in different ways. The BIC best subsets simplifies the model, while the n-spline basis makes the model more flexible and specific.**
+**To expand upon the baseline, we will use two methods to improve our model: a BIC best subsets model and a natural cubic spline basis model. We chose these methods because they both improve the baseline model in different ways. The BIC best subsets simplifies the model, while the natural cubic spline basis makes the model more flexible.**
 
 ### Replace with a question or finding
 
@@ -71,8 +90,6 @@ For the natural cubic splines model, we regressed winning percentage on offensiv
 We placed the two interior knots at the 33rd and 67th percentiles of Offensive Rating (114.4 and 117.5), so each segment of the spline is supported by roughly ten teams. The F-test comparing the reduced linear model to the natural cubic spline model gave $F(2, 26) \approx 4.797$ and $p \approx 0.017$, so we can conclude that there is evidence that the relationship between offensive rating and winning percentage is not linear. The spline also improved adjusted $R^2$ from 0.775 to 0.823. The fitted curve is S-shaped: winning percentage rises slowly among the weakest offenses, rises most steeply in the middle of the league (about 115–117), and levels off among the best offenses. This finding is useful because it shows going from about 115.7 to 117.6 is associated with roughly +0.12 winning percentage (about 10 wins), while going from about 119.6 to 122.6 is associated with essentially no change: investing resources to improve offense is associated with a larger increase in winning percentage for the middle of the league but is associated with smaller gains among the weakest offenses and diminishing returns among the best offenses. One likely explanation for the diminishing returns among top offenses is that once a team's offense is elite, defense becomes the main differentiator. The Thunder (7th in offense, 1st in defense) won 78% of their games, while the Hornets (5th in offense, but only 12th in defense) won only 54% and missed the playoffs. Because these data are observational and cover a single season, these results describe associations rather than the effect of improving a team's offense.
 
 ```{r}
-library(splines)
-library(broom)
 nba_knots <- unname(quantile(nba$Offensive_Rating, probs = c(1/3, 2/3)))
 linear_ortg <- lm(Winning_Percentage ~ Offensive_Rating, data = nba)
 nspline_ortg <- lm(
