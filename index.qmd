@@ -25,6 +25,7 @@ Three limitations stand out. Injuries to key players are unpredictable and can d
 The baseline model fit well $(R^2 = 0.952,\ \text{adjusted} \ R^2 = 0.936; \ F(7, 22) = 61.87, \ p < 0.001)$, but only defensive rating was individually significant. This pattern points to multicollinearity: offensive rating (\$\\text{VIF} \\approx 20.6\$) and offensive eFG% (\$\\text{VIF} \\approx 10.8\$) both exceed the common threshold of 10, because offensive rating is largely built from shooting, turnovers, and offensive rebounding. These predictors compete for the same signal, which helps explain why no offensive predictor was significant even though offense clearly matters for winning. This motivated testing whether a simpler model could perform as well.
 
 ```{r}
+#| output: false
 library(readr)
 library(tidyverse)
 library(dplyr)
@@ -72,6 +73,10 @@ kable(coef_table,
       digits    = c(0, 4, 4, 2, 0, 1),
       col.names = c("Predictor", "Estimate", "Std. Error", "t", "p-value", "VIF"),
       caption   = "Baseline model: coefficients and variance inflation factors")
+```
+
+```{r}
+#| output: false
 #glance(baseline_model) %>%
 #  mutate(
 #    F_test  = sprintf("F(%d, %d) = %.2f", df, df.residual, statistic),
@@ -92,6 +97,7 @@ To improve on the baseline, we used two complementary modeling approaches: best 
 Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. AIC, AICc, BIC, adjusted $R^2$, and both LOOCV and k-fold RMSE all favored three predictors: offensive rating, defensive rating, and offensive eFG%. That model had a lower LOOCV RMSE than the full model (0.042 vs. 0.050) and a higher adjusted R² (0.945 vs. 0.936), and a nested F-test found no evidence that pace, turnovers, or rebounding add anything (F = 0.09, p = 0.98). Removing the extra predictors eliminated the collinearity (all VIFs below 3.5) and made offensive rating clearly significant (p \< 0.001), while the defensive rating coefficient stayed at −0.0265. Allowing one more point per 100 possessions is associated with about a 2.7 percentage point drop in winning percentage. The case for eFG% is the weakest part of this result (p = 0.052), so it should be treated as suggestive.
 
 ```{r}
+#| output: false
 # Best-subsets
 predictors <- c(
   "Offensive_Rating",
@@ -153,11 +159,16 @@ cv_results <- subset_results |>
     LOOCV_RMSE = map_dbl(formula_str, ~ loocv_rmse(lm(as.formula(.x), data = nba))),
     KFold_RMSE = map_dbl(formula_str, ~ kfold_rmse(as.formula(.x), nba))
   )
+```
 
+```{r}
 cv_results |>
   select(n_predictors, adj_R2, BIC, AICc, LOOCV_RMSE, KFold_RMSE) |>
   knitr::kable(digits = 4)
+```
 
+```{r}
+#| output: false
 # Model selection
 cv_results |>
   mutate(Cp_target = n_predictors + 1, Cp_gap = Cp - Cp_target) |>
@@ -185,14 +196,6 @@ bind_rows(
 ) |>
   filter(term != "(Intercept)") |>
   select(Model, term, estimate, conf.low, conf.high, p.value) |>
-  knitr::kable(digits = 4)
-
-# Fit summary side by side
-bind_rows(
-  glance(baseline_model) |> mutate(Model = "Baseline"),
-  glance(final_model)    |> mutate(Model = "Final")
-) |>
-  select(Model, r.squared, adj.r.squared, sigma, AIC, BIC) |>
   knitr::kable(digits = 4)
 
 # Final model tests and diagnostics
@@ -304,6 +307,7 @@ bind_rows(
 
 ```{r}
 # Bayes-checks
+#| output: false
 # Check 1: posterior predictive check (simulated vs. observed winning percentages)
 b <- bayes_main
 y_rep <- sapply(1:100, function(i) {
@@ -333,6 +337,7 @@ tibble(
 ```
 
 ```{r}
+#| output: false
 # Prior-sensitivity
 sens_row <- function(fit, label, term = "Defensive_Rating") {
   d <- fit$beta[, term]
