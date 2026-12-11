@@ -30,6 +30,7 @@ library(splines)
 library(broom)
 library(knitr)
 library(car)
+library(leaps)
 
 # Load NBA data
 nba <- read_csv("C:/Users/ajohn/OneDrive/Desktop/Johnson - BYU/Johnson - Fall 2026/STAT 330/Final Project/NBA Team Success Prediction/nba_team_stats_2025_26.csv") %>%
