@@ -89,7 +89,7 @@ anova(linear_ortg, nspline_ortg)
 grid <- data.frame(Offensive_Rating = seq(min(nba$Offensive_Rating),
                                           max(nba$Offensive_Rating),
                                           length.out = 200))
-grid$fit <- predict(nspline_model, newdata = grid)
+grid$fit <- predict(nspline_ortg, newdata = grid)
 
 ggplot(nba, aes(Offensive_Rating, Winning_Percentage)) +
   geom_point() +
