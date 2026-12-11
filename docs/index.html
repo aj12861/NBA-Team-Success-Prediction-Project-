@@ -2792,7 +2792,7 @@ window.Quarto = {
 </header>
 
 
-<p><strong>Narrative word count:</strong> Replace with a number from 750 to 1,000.</p>
+<p><strong>Narrative word count:</strong> 1200</p>
 <section id="the-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-question">The question</h2>
 <p><strong>Which team statistics best predict a team’s performance in a particular season?</strong></p>
@@ -3005,8 +3005,7 @@ window.Quarto = {
 <p>To improve on the baseline, we used two complementary models: one selected by best subsets selection with BIC, which selects a simplified model, and a natural cubic spline model, which makes a more flexible one.</p>
 <section id="are-there-any-redundant-predictors-in-our-baseline-model-that-can-be-omitted" class="level3">
 <h3 class="anchored" data-anchor-id="are-there-any-redundant-predictors-in-our-baseline-model-that-can-be-omitted">Are there any redundant predictors in our baseline model that can be omitted?</h3>
-<p>Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. Every criterion we examined (AIC, AICc, BIC, adjusted R², Mallows’ Cp, and both LOOCV and k-fold RMSE) was best at three predictors: offensive rating, defensive rating, and offensive eFG%. That model’s LOOCV RMSE was 0.042, compared with 0.050 for the full model, and its adjusted R² was higher (0.945 vs. 0.936) despite using four fewer predictors. A nested F-test found no evidence that pace, turnovers, or either rebounding rate adds anything jointly (F = 0.09, p = 0.98).</p>
-<p>Dropping the four predictors removed the collinearity (all VIFs below 3.5) and cut the standard error on offensive rating from 0.0107 to 0.0041, so offensive rating became clearly significant (p &lt; 0.001). The defensive rating coefficient did not move (−0.0265 in both models). Holding the other two predictors fixed, allowing one more point per 100 possessions is associated with a 2.7 percentage point drop in winning percentage (about 2.2 wins over 82 games), and scoring one more point per 100 possessions with a 2.1 point gain (about 1.7 wins). Residual diagnostics looked acceptable (Shapiro-Wilk p = 0.98, non-constant variance test p = 0.89), although the Lakers had the largest Cook’s distance (0.23). One caution is that the best two-predictor model was nearly as good (BIC differs by about 1), so the case for including eFG% is the weakest part of this result (p = 0.052).</p>
+<p>Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. AIC, AICc, BIC, adjusted R², Mallows’ Cp, and both LOOCV and k-fold RMSE all favored three predictors: offensive rating, defensive rating, and offensive eFG%. That model had a lower LOOCV RMSE than the full model (0.042 vs. 0.050) and a higher adjusted R² (0.945 vs. 0.936), and a nested F-test found no evidence that pace, turnovers, or rebounding add anything (F = 0.09, p = 0.98). Removing the extra predictors eliminated the collinearity (all VIFs below 3.5) and made offensive rating clearly significant (p &lt; 0.001), while the defensive rating coefficient stayed at −0.0265. Allowing one more point per 100 possessions is associated with about a 2.7 percentage point drop in winning percentage. The case for eFG% is the weakest part of this result (p = 0.052), so it should be treated as suggestive.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>

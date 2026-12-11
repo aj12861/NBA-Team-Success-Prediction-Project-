@@ -6,7 +6,7 @@ date: last-modified
 description: "Measuring how statistics such as offensive/defensive ratings, eFG%, rebounding, pace, and turnovers affect winning."
 ---
 
-**Narrative word count:** Replace with a number from 750 to 1,000.
+**Narrative word count:** 1200
 
 ## The question
 
@@ -89,7 +89,7 @@ To improve on the baseline, we used two complementary models: one selected by be
 
 ### Are there any redundant predictors in our baseline model that can be omitted?
 
-Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. AIC, AICc, BIC, adjusted R², Mallows' Cp, and both LOOCV and k-fold RMSE all favored three predictors: offensive rating, defensive rating, and offensive eFG%. That model had a lower LOOCV RMSE than the full model (0.042 vs. 0.050) and a higher adjusted R² (0.945 vs. 0.936), and a nested F-test found no evidence that pace, turnovers, or rebounding add anything (F = 0.09, p = 0.98). Removing the extra predictors eliminated the collinearity (all VIFs below 3.5) and made offensive rating clearly significant (p < 0.001), while the defensive rating coefficient stayed at −0.0265. Allowing one more point per 100 possessions is associated with about a 2.7 percentage point drop in winning percentage. The case for eFG% is the weakest part of this result (p = 0.052), so it should be treated as suggestive.
+Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. AIC, AICc, BIC, adjusted R², Mallows' Cp, and both LOOCV and k-fold RMSE all favored three predictors: offensive rating, defensive rating, and offensive eFG%. That model had a lower LOOCV RMSE than the full model (0.042 vs. 0.050) and a higher adjusted R² (0.945 vs. 0.936), and a nested F-test found no evidence that pace, turnovers, or rebounding add anything (F = 0.09, p = 0.98). Removing the extra predictors eliminated the collinearity (all VIFs below 3.5) and made offensive rating clearly significant (p \< 0.001), while the defensive rating coefficient stayed at −0.0265. Allowing one more point per 100 possessions is associated with about a 2.7 percentage point drop in winning percentage. The case for eFG% is the weakest part of this result (p = 0.052), so it should be treated as suggestive.
 
 ```{r}
 # Best-subsets
