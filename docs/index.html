@@ -2938,6 +2938,8 @@ window.Quarto = {
 </tbody>
 </table>
 </div>
+</div>
+<div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#glance(baseline_model) %&gt;%</span></span>
@@ -2995,111 +2997,41 @@ window.Quarto = {
 <span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>subset_results <span class="sc">|&gt;</span></span>
 <span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>formula_str) <span class="sc">|&gt;</span></span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="co"># CV Functions</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>loocv_rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">mean</span>((<span class="fu">residuals</span>(fit) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">hatvalues</span>(fit)))<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>kfold_rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(formula, data, <span class="at">k =</span> <span class="dv">5</span>, <span class="at">reps =</span> <span class="dv">20</span>, <span class="at">seed =</span> <span class="dv">330</span>) {</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">replicate</span>(reps, {</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>    folds  <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>k, <span class="at">length.out =</span> <span class="fu">nrow</span>(data)))</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    sq_err <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">nrow</span>(data))</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (f <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>k) {</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>      fit  <span class="ot">&lt;-</span> <span class="fu">lm</span>(formula, <span class="at">data =</span> data[folds <span class="sc">!=</span> f, ])</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>      pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">newdata =</span> data[folds <span class="sc">==</span> f, ])</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>      sq_err[folds <span class="sc">==</span> f] <span class="ot">&lt;-</span> (data<span class="sc">$</span>Winning_Percentage[folds <span class="sc">==</span> f] <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sqrt</span>(<span class="fu">mean</span>(sq_err))</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a><span class="co"># CV Results</span></span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>cv_results <span class="ot">&lt;-</span> subset_results <span class="sc">|&gt;</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">LOOCV_RMSE =</span> <span class="fu">map_dbl</span>(formula_str, <span class="sc">~</span> <span class="fu">loocv_rmse</span>(<span class="fu">lm</span>(<span class="fu">as.formula</span>(.x), <span class="at">data =</span> nba))),</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">KFold_RMSE =</span> <span class="fu">map_dbl</span>(formula_str, <span class="sc">~</span> <span class="fu">kfold_rmse</span>(<span class="fu">as.formula</span>(.x), nba))</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: right;">n_predictors</th>
-<th style="text-align: right;">adj_R2</th>
-<th style="text-align: right;">AIC</th>
-<th style="text-align: right;">AICc</th>
-<th style="text-align: right;">BIC</th>
-<th style="text-align: right;">Cp</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">0.78</td>
-<td style="text-align: right;">-62.46</td>
-<td style="text-align: right;">-61.54</td>
-<td style="text-align: right;">-58.26</td>
-<td style="text-align: right;">72.70</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">0.94</td>
-<td style="text-align: right;">-100.56</td>
-<td style="text-align: right;">-98.96</td>
-<td style="text-align: right;">-94.96</td>
-<td style="text-align: right;">1.93</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">0.95</td>
-<td style="text-align: right;">-103.00</td>
-<td style="text-align: right;">-100.50</td>
-<td style="text-align: right;">-95.99</td>
-<td style="text-align: right;">0.37</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">0.94</td>
-<td style="text-align: right;">-101.25</td>
-<td style="text-align: right;">-97.60</td>
-<td style="text-align: right;">-92.84</td>
-<td style="text-align: right;">2.18</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">0.94</td>
-<td style="text-align: right;">-99.41</td>
-<td style="text-align: right;">-94.32</td>
-<td style="text-align: right;">-89.60</td>
-<td style="text-align: right;">4.06</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">0.94</td>
-<td style="text-align: right;">-97.46</td>
-<td style="text-align: right;">-90.60</td>
-<td style="text-align: right;">-86.25</td>
-<td style="text-align: right;">6.03</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">0.94</td>
-<td style="text-align: right;">-95.50</td>
-<td style="text-align: right;">-86.50</td>
-<td style="text-align: right;">-82.88</td>
-<td style="text-align: right;">8.00</td>
-</tr>
-</tbody>
-</table>
 </div>
+<div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># CV Functions</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>loocv_rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">mean</span>((<span class="fu">residuals</span>(fit) <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">hatvalues</span>(fit)))<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>kfold_rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(formula, data, <span class="at">k =</span> <span class="dv">5</span>, <span class="at">reps =</span> <span class="dv">20</span>, <span class="at">seed =</span> <span class="dv">330</span>) {</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(<span class="fu">replicate</span>(reps, {</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    folds  <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>k, <span class="at">length.out =</span> <span class="fu">nrow</span>(data)))</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    sq_err <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">nrow</span>(data))</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (f <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>k) {</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      fit  <span class="ot">&lt;-</span> <span class="fu">lm</span>(formula, <span class="at">data =</span> data[folds <span class="sc">!=</span> f, ])</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>      pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">newdata =</span> data[folds <span class="sc">==</span> f, ])</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      sq_err[folds <span class="sc">==</span> f] <span class="ot">&lt;-</span> (data<span class="sc">$</span>Winning_Percentage[folds <span class="sc">==</span> f] <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sqrt</span>(<span class="fu">mean</span>(sq_err))</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  }))</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co"># CV Results</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>cv_results <span class="ot">&lt;-</span> subset_results <span class="sc">|&gt;</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">LOOCV_RMSE =</span> <span class="fu">map_dbl</span>(formula_str, <span class="sc">~</span> <span class="fu">loocv_rmse</span>(<span class="fu">lm</span>(<span class="fu">as.formula</span>(.x), <span class="at">data =</span> nba))),</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">KFold_RMSE =</span> <span class="fu">map_dbl</span>(formula_str, <span class="sc">~</span> <span class="fu">kfold_rmse</span>(<span class="fu">as.formula</span>(.x), nba))</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>cv_results <span class="sc">|&gt;</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(n_predictors, adj_R2, BIC, AICc, LOOCV_RMSE, KFold_RMSE) <span class="sc">|&gt;</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cv_results <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(n_predictors, adj_R2, BIC, AICc, LOOCV_RMSE, KFold_RMSE) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -3173,374 +3105,59 @@ window.Quarto = {
 </tbody>
 </table>
 </div>
+</div>
+<div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model selection</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cv_results <span class="sc">|&gt;</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Cp_target =</span> n_predictors <span class="sc">+</span> <span class="dv">1</span>, <span class="at">Cp_gap =</span> Cp <span class="sc">-</span> Cp_target) <span class="sc">|&gt;</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(n_predictors, Cp, Cp_target, Cp_gap) <span class="sc">|&gt;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Final Model</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>chosen_k    <span class="ot">&lt;-</span> <span class="fu">which.min</span>(cv_results<span class="sc">$</span>BIC)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>final_formula <span class="ot">&lt;-</span> <span class="fu">as.formula</span>(cv_results<span class="sc">$</span>formula_str[chosen_k])</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>final_model   <span class="ot">&lt;-</span> <span class="fu">lm</span>(final_formula, <span class="at">data =</span> nba)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>final_formula</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(final_model)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Do the dropped predictors add anything jointly?</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(final_model, baseline_model)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Any leftover collinearity? (needs at least 2 predictors)</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(<span class="fu">coef</span>(final_model)) <span class="sc">&gt;</span> <span class="dv">2</span>) <span class="fu">vif</span>(final_model)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare coefficients</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(baseline_model, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">&quot;Baseline (7 predictors)&quot;</span>),</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(final_model,    <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">&quot;Final&quot;</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">&quot;(Intercept)&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Model, term, estimate, conf.low, conf.high, p.value) <span class="sc">|&gt;</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Final model tests and diagnostics</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(final_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: right;">n_predictors</th>
-<th style="text-align: right;">Cp</th>
-<th style="text-align: right;">Cp_target</th>
-<th style="text-align: right;">Cp_gap</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">72.70</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">70.70</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">1.93</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">-1.07</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">0.37</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">-3.63</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">2.18</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">-2.82</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">4.06</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">-1.94</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">6.03</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">-0.97</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">8.00</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">0.00</td>
-</tr>
-</tbody>
-</table>
-</div>
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Final Model</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>chosen_k    <span class="ot">&lt;-</span> <span class="fu">which.min</span>(cv_results<span class="sc">$</span>BIC)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>final_formula <span class="ot">&lt;-</span> <span class="fu">as.formula</span>(cv_results<span class="sc">$</span>formula_str[chosen_k])</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>final_model   <span class="ot">&lt;-</span> <span class="fu">lm</span>(final_formula, <span class="at">data =</span> nba)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(final_model))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ncvTest</span>(final_model)</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>final_formula</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Influential teams</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>cooks <span class="ot">&lt;-</span> <span class="fu">cooks.distance</span>(final_model)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>nba <span class="sc">|&gt;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cooks_d =</span> cooks) <span class="sc">|&gt;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(cooks_d)) <span class="sc">|&gt;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Team, Winning_Percentage, cooks_d) <span class="sc">|&gt;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code>Winning_Percentage ~ Offensive_Rating + Defensive_Rating + Offensive_eFG_Percentage</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(final_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-Call:
-lm(formula = final_formula, data = nba)
-
-Residuals:
-      Min        1Q    Median        3Q       Max 
--0.085691 -0.022633 -0.002861  0.021574  0.074919 
-
-Coefficients:
-                          Estimate Std. Error t value Pr(&gt;|t|)    
-(Intercept)               0.260212   0.591798   0.440   0.6638    
-Offensive_Rating          0.021334   0.004066   5.247 1.75e-05 ***
-Defensive_Rating         -0.026535   0.002817  -9.418 7.27e-10 ***
-Offensive_eFG_Percentage  1.540510   0.757102   2.035   0.0522 .  
----
-Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
-
-Residual standard error: 0.03953 on 26 degrees of freedom
-Multiple R-squared:  0.9508,    Adjusted R-squared:  0.9452 
-F-statistic: 167.7 on 3 and 26 DF,  p-value: &lt; 2.2e-16</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Do the dropped predictors add anything jointly?</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(final_model, baseline_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>Analysis of Variance Table
-
-Model 1: Winning_Percentage ~ Offensive_Rating + Defensive_Rating + Offensive_eFG_Percentage
-Model 2: Winning_Percentage ~ Offensive_Rating + Defensive_Rating + Offensive_eFG_Percentage + 
-    Pace + Offensive_Turnover_Percentage + Offensive_Offensive_Rebound_Percentage + 
-    Defensive_Defensive_Rebound_Percentage
-  Res.Df      RSS Df  Sum of Sq      F Pr(&gt;F)
-1     26 0.040630                            
-2     22 0.039961  4 0.00066905 0.0921  0.984</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Any leftover collinearity? (needs at least 2 predictors)</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(<span class="fu">coef</span>(final_model)) <span class="sc">&gt;</span> <span class="dv">2</span>) <span class="fu">vif</span>(final_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>        Offensive_Rating         Defensive_Rating Offensive_eFG_Percentage 
-                3.481895                 1.806506                 2.355136 </code></pre>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare coefficients</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(baseline_model, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">&quot;Baseline (7 predictors)&quot;</span>),</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(final_model,    <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">&quot;Final&quot;</span>)</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">&quot;(Intercept)&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Model, term, estimate, conf.low, conf.high, p.value) <span class="sc">|&gt;</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 24%">
-<col style="width: 39%">
-<col style="width: 9%">
-<col style="width: 9%">
-<col style="width: 10%">
-<col style="width: 8%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Model</th>
-<th style="text-align: left;">term</th>
-<th style="text-align: right;">estimate</th>
-<th style="text-align: right;">conf.low</th>
-<th style="text-align: right;">conf.high</th>
-<th style="text-align: right;">p.value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Baseline (7 predictors)</td>
-<td style="text-align: left;">Offensive_Rating</td>
-<td style="text-align: right;">0.0166</td>
-<td style="text-align: right;">-0.0055</td>
-<td style="text-align: right;">0.0387</td>
-<td style="text-align: right;">0.1337</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Baseline (7 predictors)</td>
-<td style="text-align: left;">Defensive_Rating</td>
-<td style="text-align: right;">-0.0265</td>
-<td style="text-align: right;">-0.0330</td>
-<td style="text-align: right;">-0.0199</td>
-<td style="text-align: right;">0.0000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Baseline (7 predictors)</td>
-<td style="text-align: left;">Offensive_eFG_Percentage</td>
-<td style="text-align: right;">2.3382</td>
-<td style="text-align: right;">-1.2930</td>
-<td style="text-align: right;">5.9695</td>
-<td style="text-align: right;">0.1954</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Baseline (7 predictors)</td>
-<td style="text-align: left;">Pace</td>
-<td style="text-align: right;">-0.0008</td>
-<td style="text-align: right;">-0.0098</td>
-<td style="text-align: right;">0.0083</td>
-<td style="text-align: right;">0.8653</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Baseline (7 predictors)</td>
-<td style="text-align: left;">Offensive_Turnover_Percentage</td>
-<td style="text-align: right;">-0.0072</td>
-<td style="text-align: right;">-0.0475</td>
-<td style="text-align: right;">0.0331</td>
-<td style="text-align: right;">0.7156</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Baseline (7 predictors)</td>
-<td style="text-align: left;">Offensive_Offensive_Rebound_Percentage</td>
-<td style="text-align: right;">0.0033</td>
-<td style="text-align: right;">-0.0101</td>
-<td style="text-align: right;">0.0166</td>
-<td style="text-align: right;">0.6155</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Baseline (7 predictors)</td>
-<td style="text-align: left;">Defensive_Defensive_Rebound_Percentage</td>
-<td style="text-align: right;">-0.0011</td>
-<td style="text-align: right;">-0.0134</td>
-<td style="text-align: right;">0.0111</td>
-<td style="text-align: right;">0.8486</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Final</td>
-<td style="text-align: left;">Offensive_Rating</td>
-<td style="text-align: right;">0.0213</td>
-<td style="text-align: right;">0.0130</td>
-<td style="text-align: right;">0.0297</td>
-<td style="text-align: right;">0.0000</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Final</td>
-<td style="text-align: left;">Defensive_Rating</td>
-<td style="text-align: right;">-0.0265</td>
-<td style="text-align: right;">-0.0323</td>
-<td style="text-align: right;">-0.0207</td>
-<td style="text-align: right;">0.0000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Final</td>
-<td style="text-align: left;">Offensive_eFG_Percentage</td>
-<td style="text-align: right;">1.5405</td>
-<td style="text-align: right;">-0.0157</td>
-<td style="text-align: right;">3.0968</td>
-<td style="text-align: right;">0.0522</td>
-</tr>
-</tbody>
-</table>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit summary side by side</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(baseline_model) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">&quot;Baseline&quot;</span>),</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glance</span>(final_model)    <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">&quot;Final&quot;</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Model, r.squared, adj.r.squared, sigma, AIC, BIC) <span class="sc">|&gt;</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Model</th>
-<th style="text-align: right;">r.squared</th>
-<th style="text-align: right;">adj.r.squared</th>
-<th style="text-align: right;">sigma</th>
-<th style="text-align: right;">AIC</th>
-<th style="text-align: right;">BIC</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Baseline</td>
-<td style="text-align: right;">0.9517</td>
-<td style="text-align: right;">0.9363</td>
-<td style="text-align: right;">0.0426</td>
-<td style="text-align: right;">-95.4953</td>
-<td style="text-align: right;">-82.8845</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Final</td>
-<td style="text-align: right;">0.9508</td>
-<td style="text-align: right;">0.9452</td>
-<td style="text-align: right;">0.0395</td>
-<td style="text-align: right;">-102.9971</td>
-<td style="text-align: right;">-95.9911</td>
-</tr>
-</tbody>
-</table>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Final model tests and diagnostics</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(final_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img role="img" src="data:image/png;base64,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" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(final_model))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-    Shapiro-Wilk normality test
-
-data:  residuals(final_model)
-W = 0.98862, p-value = 0.9822</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ncvTest</span>(final_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>Non-constant Variance Score Test 
-Variance formula: ~ fitted.values 
-Chisquare = 0.02071792, Df = 1, p = 0.88555</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Influential teams</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>cooks <span class="ot">&lt;-</span> <span class="fu">cooks.distance</span>(final_model)</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>nba <span class="sc">|&gt;</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cooks_d =</span> cooks) <span class="sc">|&gt;</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(cooks_d)) <span class="sc">|&gt;</span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Team, Winning_Percentage, cooks_d) <span class="sc">|&gt;</span></span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">Team</th>
-<th style="text-align: right;">Winning_Percentage</th>
-<th style="text-align: right;">cooks_d</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Los Angeles Lakers*</td>
-<td style="text-align: right;">0.646</td>
-<td style="text-align: right;">0.231</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Charlotte Hornets</td>
-<td style="text-align: right;">0.537</td>
-<td style="text-align: right;">0.135</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Philadelphia 76ers*</td>
-<td style="text-align: right;">0.549</td>
-<td style="text-align: right;">0.121</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Indiana Pacers</td>
-<td style="text-align: right;">0.232</td>
-<td style="text-align: right;">0.089</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Sacramento Kings</td>
-<td style="text-align: right;">0.268</td>
-<td style="text-align: right;">0.076</td>
-</tr>
-</tbody>
-</table>
-</div>
 </div>
 </section>
 <section id="what-does-flexibility-bring-to-the-table" class="level3">
@@ -3550,30 +3167,30 @@ Chisquare = 0.02071792, Df = 1, p = 0.88555</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>nba_knots <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">quantile</span>(nba<span class="sc">$</span>Offensive_Rating, <span class="at">probs =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>, <span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>)))</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>linear_ortg <span class="ot">&lt;-</span> <span class="fu">lm</span>(Winning_Percentage <span class="sc">~</span> Offensive_Rating, <span class="at">data =</span> nba)</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>nspline_ortg <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  Winning_Percentage <span class="sc">~</span> <span class="fu">ns</span>(Offensive_Rating, <span class="at">knots =</span> nba_knots),</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> nba</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="co">#data.frame(</span></span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="co">#  Model  = c(&quot;Linear&quot;, &quot;Natural Spline&quot;),</span></span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="co">#  R2     = c(summary(linear_ortg)$r.squared,  summary(nspline_ortg)$r.squared),</span></span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="co">#  Adj_R2 = c(summary(linear_ortg)$adj.r.squared, summary(nspline_ortg)$adj.r.squared)</span></span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="co">#)</span></span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="co">#anova(linear_ortg, nspline_ortg)</span></span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Offensive_Rating =</span> <span class="fu">seq</span>(<span class="fu">min</span>(nba<span class="sc">$</span>Offensive_Rating),</span>
-<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>                                          <span class="fu">max</span>(nba<span class="sc">$</span>Offensive_Rating),</span>
-<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>                                          <span class="at">length.out =</span> <span class="dv">200</span>))</span>
-<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>grid<span class="sc">$</span>fit <span class="ot">&lt;-</span> <span class="fu">predict</span>(nspline_ortg, <span class="at">newdata =</span> grid)</span>
-<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nba, <span class="fu">aes</span>(Offensive_Rating, Winning_Percentage)) <span class="sc">+</span></span>
-<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> grid, <span class="fu">aes</span>(<span class="at">y =</span> fit), <span class="at">color =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> nba_knots, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">color =</span> <span class="st">&quot;gray50&quot;</span>) <span class="sc">+</span></span>
-<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Natural Cubic Spline: Win% vs Offensive Rating&quot;</span>,</span>
-<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Offensive Rating&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Winning Percentage&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>nba_knots <span class="ot">&lt;-</span> <span class="fu">unname</span>(<span class="fu">quantile</span>(nba<span class="sc">$</span>Offensive_Rating, <span class="at">probs =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>, <span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>)))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>linear_ortg <span class="ot">&lt;-</span> <span class="fu">lm</span>(Winning_Percentage <span class="sc">~</span> Offensive_Rating, <span class="at">data =</span> nba)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>nspline_ortg <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  Winning_Percentage <span class="sc">~</span> <span class="fu">ns</span>(Offensive_Rating, <span class="at">knots =</span> nba_knots),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> nba</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#data.frame(</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#  Model  = c(&quot;Linear&quot;, &quot;Natural Spline&quot;),</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#  R2     = c(summary(linear_ortg)$r.squared,  summary(nspline_ortg)$r.squared),</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#  Adj_R2 = c(summary(linear_ortg)$adj.r.squared, summary(nspline_ortg)$adj.r.squared)</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">#)</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">#anova(linear_ortg, nspline_ortg)</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Offensive_Rating =</span> <span class="fu">seq</span>(<span class="fu">min</span>(nba<span class="sc">$</span>Offensive_Rating),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>                                          <span class="fu">max</span>(nba<span class="sc">$</span>Offensive_Rating),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>                                          <span class="at">length.out =</span> <span class="dv">200</span>))</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>grid<span class="sc">$</span>fit <span class="ot">&lt;-</span> <span class="fu">predict</span>(nspline_ortg, <span class="at">newdata =</span> grid)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nba, <span class="fu">aes</span>(Offensive_Rating, Winning_Percentage)) <span class="sc">+</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> grid, <span class="fu">aes</span>(<span class="at">y =</span> fit), <span class="at">color =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> nba_knots, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">color =</span> <span class="st">&quot;gray50&quot;</span>) <span class="sc">+</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Natural Cubic Spline: Win% vs Offensive Rating&quot;</span>,</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">&quot;Offensive Rating&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Winning Percentage&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -3592,55 +3209,55 @@ Chisquare = 0.02071792, Df = 1, p = 0.88555</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bayes-Fit</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Exact Bayesian linear regression: beta | sigma2 ~ N(0, sigma2 * tau^2 * I), sigma2 ~ InvGamma(a0, b0).</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The intercept gets a flat prior. tau is in units of sigma: tau = 1 means a prior SD of one residual SD per 1 SD of a predictor.</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>X_std <span class="ot">&lt;-</span> <span class="fu">scale</span>(<span class="fu">as.matrix</span>(nba[, predictors]))</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>y     <span class="ot">&lt;-</span> nba<span class="sc">$</span>Winning_Percentage</span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>bayes_lm <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y, tau, <span class="at">a0 =</span> <span class="fl">0.001</span>, <span class="at">b0 =</span> <span class="fl">0.001</span>, <span class="at">draws =</span> <span class="dv">4000</span>, <span class="at">seed =</span> <span class="dv">330</span>) {</span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">Intercept =</span> <span class="dv">1</span>, X)</span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X); p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X)</span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  Vn <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X) <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> tau<span class="sc">^</span><span class="dv">2</span>, p <span class="sc">-</span> <span class="dv">1</span>))))</span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  mn <span class="ot">&lt;-</span> <span class="fu">drop</span>(Vn <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, y))</span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  an <span class="ot">&lt;-</span> a0 <span class="sc">+</span> n <span class="sc">/</span> <span class="dv">2</span></span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>  bn <span class="ot">&lt;-</span> b0 <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> (<span class="fu">sum</span>(y<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> <span class="fu">sum</span>(mn <span class="sc">*</span> (<span class="fu">solve</span>(Vn) <span class="sc">%*%</span> mn)))</span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>  sigma2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">rgamma</span>(draws, <span class="at">shape =</span> an, <span class="at">rate =</span> bn)</span>
-<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>  beta <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(sigma2, <span class="cf">function</span>(s) MASS<span class="sc">::</span><span class="fu">mvrnorm</span>(<span class="dv">1</span>, mn, s <span class="sc">*</span> Vn)))</span>
-<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(beta) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(X)</span>
-<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">beta =</span> beta, <span class="at">sigma2 =</span> sigma2, <span class="at">X =</span> X, <span class="at">y =</span> y, <span class="at">Vn =</span> Vn, <span class="at">mn =</span> mn)</span>
-<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a>bayes_main  <span class="ot">&lt;-</span> <span class="fu">bayes_lm</span>(X_std, y, <span class="at">tau =</span> <span class="dv">2</span>)</span>
-<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a>bayes_tight <span class="ot">&lt;-</span> <span class="fu">bayes_lm</span>(X_std, y, <span class="at">tau =</span> <span class="fl">0.5</span>)</span>
-<span id="cb24-23"><a href="#cb24-23" aria-hidden="true" tabindex="-1"></a>bayes_wide  <span class="ot">&lt;-</span> <span class="fu">bayes_lm</span>(X_std, y, <span class="at">tau =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bayes-Fit</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Exact Bayesian linear regression: beta | sigma2 ~ N(0, sigma2 * tau^2 * I), sigma2 ~ InvGamma(a0, b0).</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The intercept gets a flat prior. tau is in units of sigma: tau = 1 means a prior SD of one residual SD per 1 SD of a predictor.</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>X_std <span class="ot">&lt;-</span> <span class="fu">scale</span>(<span class="fu">as.matrix</span>(nba[, predictors]))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>y     <span class="ot">&lt;-</span> nba<span class="sc">$</span>Winning_Percentage</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>bayes_lm <span class="ot">&lt;-</span> <span class="cf">function</span>(X, y, tau, <span class="at">a0 =</span> <span class="fl">0.001</span>, <span class="at">b0 =</span> <span class="fl">0.001</span>, <span class="at">draws =</span> <span class="dv">4000</span>, <span class="at">seed =</span> <span class="dv">330</span>) {</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">Intercept =</span> <span class="dv">1</span>, X)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(X); p <span class="ot">&lt;-</span> <span class="fu">ncol</span>(X)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  Vn <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">crossprod</span>(X) <span class="sc">+</span> <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> tau<span class="sc">^</span><span class="dv">2</span>, p <span class="sc">-</span> <span class="dv">1</span>))))</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  mn <span class="ot">&lt;-</span> <span class="fu">drop</span>(Vn <span class="sc">%*%</span> <span class="fu">crossprod</span>(X, y))</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  an <span class="ot">&lt;-</span> a0 <span class="sc">+</span> n <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  bn <span class="ot">&lt;-</span> b0 <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> (<span class="fu">sum</span>(y<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> <span class="fu">sum</span>(mn <span class="sc">*</span> (<span class="fu">solve</span>(Vn) <span class="sc">%*%</span> mn)))</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  sigma2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fu">rgamma</span>(draws, <span class="at">shape =</span> an, <span class="at">rate =</span> bn)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  beta <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(sigma2, <span class="cf">function</span>(s) MASS<span class="sc">::</span><span class="fu">mvrnorm</span>(<span class="dv">1</span>, mn, s <span class="sc">*</span> Vn)))</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(beta) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(X)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">beta =</span> beta, <span class="at">sigma2 =</span> sigma2, <span class="at">X =</span> X, <span class="at">y =</span> y, <span class="at">Vn =</span> Vn, <span class="at">mn =</span> mn)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>bayes_main  <span class="ot">&lt;-</span> <span class="fu">bayes_lm</span>(X_std, y, <span class="at">tau =</span> <span class="dv">2</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>bayes_tight <span class="ot">&lt;-</span> <span class="fu">bayes_lm</span>(X_std, y, <span class="at">tau =</span> <span class="fl">0.5</span>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>bayes_wide  <span class="ot">&lt;-</span> <span class="fu">bayes_lm</span>(X_std, y, <span class="at">tau =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bayes-result</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>ols_std <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> X_std)</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>ols_ci  <span class="ot">&lt;-</span> <span class="fu">confint</span>(ols_std, <span class="at">level =</span> <span class="fl">0.90</span>)[<span class="fu">paste0</span>(<span class="st">&quot;X_std&quot;</span>, predictors), ]</span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>draws   <span class="ot">&lt;-</span> bayes_main<span class="sc">$</span>beta[, predictors]</span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">Predictor =</span> predictors, <span class="at">Method =</span> <span class="st">&quot;OLS (90% CI)&quot;</span>,</span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">Estimate =</span> <span class="fu">coef</span>(ols_std)[<span class="fu">paste0</span>(<span class="st">&quot;X_std&quot;</span>, predictors)],</span>
-<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lower =</span> ols_ci[, <span class="dv">1</span>], <span class="at">Upper =</span> ols_ci[, <span class="dv">2</span>]),</span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">Predictor =</span> predictors, <span class="at">Method =</span> <span class="st">&quot;Bayesian shrinkage prior (90% interval)&quot;</span>,</span>
-<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">Estimate =</span> <span class="fu">colMeans</span>(draws),</span>
-<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lower =</span> <span class="fu">apply</span>(draws, <span class="dv">2</span>, quantile, <span class="fl">0.05</span>),</span>
-<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">Upper =</span> <span class="fu">apply</span>(draws, <span class="dv">2</span>, quantile, <span class="fl">0.95</span>))</span>
-<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(Estimate, Predictor, <span class="at">color =</span> Method)) <span class="sc">+</span></span>
-<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> Lower, <span class="at">xmax =</span> Upper),</span>
-<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>                  <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.5</span>)) <span class="sc">+</span></span>
-<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>) <span class="sc">+</span></span>
-<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Change in winning percentage per 1 SD of predictor&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bayes-result</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ols_std <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> X_std)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ols_ci  <span class="ot">&lt;-</span> <span class="fu">confint</span>(ols_std, <span class="at">level =</span> <span class="fl">0.90</span>)[<span class="fu">paste0</span>(<span class="st">&quot;X_std&quot;</span>, predictors), ]</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>draws   <span class="ot">&lt;-</span> bayes_main<span class="sc">$</span>beta[, predictors]</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">Predictor =</span> predictors, <span class="at">Method =</span> <span class="st">&quot;OLS (90% CI)&quot;</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">Estimate =</span> <span class="fu">coef</span>(ols_std)[<span class="fu">paste0</span>(<span class="st">&quot;X_std&quot;</span>, predictors)],</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lower =</span> ols_ci[, <span class="dv">1</span>], <span class="at">Upper =</span> ols_ci[, <span class="dv">2</span>]),</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">Predictor =</span> predictors, <span class="at">Method =</span> <span class="st">&quot;Bayesian shrinkage prior (90% interval)&quot;</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">Estimate =</span> <span class="fu">colMeans</span>(draws),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lower =</span> <span class="fu">apply</span>(draws, <span class="dv">2</span>, quantile, <span class="fl">0.05</span>),</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">Upper =</span> <span class="fu">apply</span>(draws, <span class="dv">2</span>, quantile, <span class="fl">0.95</span>))</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(Estimate, Predictor, <span class="at">color =</span> Method)) <span class="sc">+</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> Lower, <span class="at">xmax =</span> Upper),</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>                  <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.5</span>)) <span class="sc">+</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>) <span class="sc">+</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Change in winning percentage per 1 SD of predictor&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -3653,52 +3270,53 @@ Chisquare = 0.02071792, Df = 1, p = 0.88555</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bayes-checks</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 1: posterior predictive check (simulated vs. observed winning percentages)</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co">#b &lt;- bayes_main</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="co">#y_rep &lt;- sapply(1:100, function(i) {</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="co">#  drop(b$X %*% b$beta[i, ]) + rnorm(length(y), 0, sqrt(b$sigma2[i]))</span></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="co">#})</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="co">#plot(density(y), lwd = 2, main = &quot;Posterior predictive check&quot;, xlab = &quot;Winning percentage&quot;,</span></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="co">#     ylim = c(0, max(density(y)$y, apply(y_rep, 2, function(v) max(density(v)$y)))))</span></span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="co">#for (i in 1:50) lines(density(y_rep[, i]), col = rgb(0.2, 0.4, 0.8, 0.15))</span></span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="co">#lines(density(y), lwd = 2)</span></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="co">#legend(&quot;topright&quot;, c(&quot;Observed&quot;, &quot;Simulated&quot;), lwd = c(2, 1),</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="co">#       col = c(&quot;black&quot;, rgb(0.2, 0.4, 0.8)), bty = &quot;n&quot;)</span></span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 2: exact leave-one-out RMSE for the Bayesian posterior mean (same idea as your LOOCV chunk)</span></span>
-<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a><span class="co">#loo_rmse_bayes &lt;- function(fit) {</span></span>
-<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a><span class="co">#  H &lt;- fit$X %*% fit$Vn %*% t(fit$X)</span></span>
-<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a><span class="co">#  sqrt(mean(((fit$y - H %*% fit$y) / (1 - diag(H)))^2))</span></span>
-<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a><span class="co">#}</span></span>
-<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a><span class="co">#tibble(</span></span>
-<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a><span class="co">#  Model = c(&quot;OLS, 7 predictors&quot;, &quot;OLS, 3 predictors (Extension A)&quot;,</span></span>
-<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a><span class="co">#            &quot;Bayesian, tau = 0.5&quot;, &quot;Bayesian, tau = 2&quot;, &quot;Bayesian, tau = 10&quot;),</span></span>
-<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a><span class="co">#  LOOCV_RMSE = c(loocv_rmse(baseline_model), loocv_rmse(final_model),</span></span>
-<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a><span class="co">#                 loo_rmse_bayes(bayes_tight), loo_rmse_bayes(bayes_main),</span></span>
-<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a><span class="co">#                 loo_rmse_bayes(bayes_wide))</span></span>
-<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a><span class="co">#) |&gt;</span></span>
-<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a><span class="co">#  knitr::kable(digits = 4)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bayes-checks</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| output: false</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 1: posterior predictive check (simulated vs. observed winning percentages)</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">#b &lt;- bayes_main</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">#y_rep &lt;- sapply(1:100, function(i) {</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">#  drop(b$X %*% b$beta[i, ]) + rnorm(length(y), 0, sqrt(b$sigma2[i]))</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">#})</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">#plot(density(y), lwd = 2, main = &quot;Posterior predictive check&quot;, xlab = &quot;Winning percentage&quot;,</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co">#     ylim = c(0, max(density(y)$y, apply(y_rep, 2, function(v) max(density(v)$y)))))</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co">#for (i in 1:50) lines(density(y_rep[, i]), col = rgb(0.2, 0.4, 0.8, 0.15))</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">#lines(density(y), lwd = 2)</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">#legend(&quot;topright&quot;, c(&quot;Observed&quot;, &quot;Simulated&quot;), lwd = c(2, 1),</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co">#       col = c(&quot;black&quot;, rgb(0.2, 0.4, 0.8)), bty = &quot;n&quot;)</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 2: exact leave-one-out RMSE for the Bayesian posterior mean (same idea as your LOOCV chunk)</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co">#loo_rmse_bayes &lt;- function(fit) {</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co">#  H &lt;- fit$X %*% fit$Vn %*% t(fit$X)</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co">#  sqrt(mean(((fit$y - H %*% fit$y) / (1 - diag(H)))^2))</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co">#}</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co">#tibble(</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co">#  Model = c(&quot;OLS, 7 predictors&quot;, &quot;OLS, 3 predictors (Extension A)&quot;,</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="co">#            &quot;Bayesian, tau = 0.5&quot;, &quot;Bayesian, tau = 2&quot;, &quot;Bayesian, tau = 10&quot;),</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="co">#  LOOCV_RMSE = c(loocv_rmse(baseline_model), loocv_rmse(final_model),</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="co">#                 loo_rmse_bayes(bayes_tight), loo_rmse_bayes(bayes_main),</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="co">#                 loo_rmse_bayes(bayes_wide))</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="co">#) |&gt;</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="co">#  knitr::kable(digits = 4)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Prior-sensitivity</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co">#sens_row &lt;- function(fit, label, term = &quot;Defensive_Rating&quot;) {</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co">#  d &lt;- fit$beta[, term]</span></span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co">#  tibble(Prior = label, Mean = mean(d),</span></span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co">#         Lower90 = quantile(d, 0.05), Upper90 = quantile(d, 0.95))</span></span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="co">#}</span></span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="co">#bind_rows(</span></span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="co">#  sens_row(bayes_tight, &quot;Tighter (tau = 0.5)&quot;),</span></span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="co">#  sens_row(bayes_main,  &quot;Main (tau = 2)&quot;),</span></span>
-<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="co">#  sens_row(bayes_wide,  &quot;Wider (tau = 10)&quot;)</span></span>
-<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="co">#) |&gt;</span></span>
-<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a><span class="co">#  knitr::kable(digits = 3,</span></span>
-<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a><span class="co">#               caption = &quot;Defensive rating coefficient (per 1 SD) under three priors&quot;)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Prior-sensitivity</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">#sens_row &lt;- function(fit, label, term = &quot;Defensive_Rating&quot;) {</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">#  d &lt;- fit$beta[, term]</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">#  tibble(Prior = label, Mean = mean(d),</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">#         Lower90 = quantile(d, 0.05), Upper90 = quantile(d, 0.95))</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">#}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">#bind_rows(</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co">#  sens_row(bayes_tight, &quot;Tighter (tau = 0.5)&quot;),</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">#  sens_row(bayes_main,  &quot;Main (tau = 2)&quot;),</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co">#  sens_row(bayes_wide,  &quot;Wider (tau = 10)&quot;)</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co">#) |&gt;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">#  knitr::kable(digits = 3,</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">#               caption = &quot;Defensive rating coefficient (per 1 SD) under three priors&quot;)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>Details are in the <a href="./ai-use.html">AI-use record</a>.</p>
