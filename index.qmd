@@ -359,7 +359,7 @@ Offensive rating, defensive rating, and effective field goal percentage best pre
 
 Two limitations matter most. First, offensive and defensive rating already absorb shooting, turnovers, and rebounding, so our results show that the ratings summarize those skills, not that the skills are unimportant. The model therefore describes a season better than it prescribes improvements. Second, with one season of 30 teams and predictors selected on the same data we cross-validated on, our 0.042 RMSE is likely optimistic, and all findings are associations rather than causal effects.
 
-A natural next step is to select predictors on earlier seasons and test them on 2025–26, to see whether the same predictors are chosen and whether the prediction error holds up.
+A natural next step is to select predictors on earlier seasons and test them on 2025–26 to see whether the same predictors are chosen and whether the prediction error holds up.
 
 ## Data and code
 

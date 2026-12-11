@@ -68,4 +68,4 @@ Link or cite verification sources where appropriate. A second AI response does n
 
 ## Other AI use, if any
 
-**Briefly disclose earlier debugging, proofreading, or other AI assistance. Write “None” if there was no other use.**
+**We used AI to proofread and check for any needed corrections after finishing the analysis.**

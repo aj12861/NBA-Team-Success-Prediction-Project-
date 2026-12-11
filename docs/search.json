@@ -46,7 +46,7 @@
     "href": "ai-use.html#other-ai-use-if-any",
     "title": "AI Use and Verification",
     "section": "Other AI use, if any",
-    "text": "Other AI use, if any\nBriefly disclose earlier debugging, proofreading, or other AI assistance. Write “None” if there was no other use."
+    "text": "Other AI use, if any\nWe used AI to proofread and check for any needed corrections after finishing the analysis."
   },
   {
     "objectID": "index.html",
@@ -88,7 +88,7 @@
     "href": "index.html#what-this-means",
     "title": "NBA Team Winning Percentage Prediction",
     "section": "What this means",
-    "text": "What this means\nOffensive rating, defensive rating, and effective field goal percentage best predict a team’s winning percentage, explaining about 95% of the variation across the 30 teams; once they are in the model, pace, turnovers, and rebounding add nothing detectable. Each point per 100 possessions of defensive rating is associated with about 2.2 wins over a season, and each point of offensive rating with about 1.7. Defensive rating is our strongest result, holding up under OLS, subset selection, and every Bayesian prior, while the evidence for eFG% is weak (p = 0.052). The spline also suggests diminishing returns to offense among the league’s best teams, where defense appears to separate contenders.\nTwo limitations matter most. First, offensive and defensive rating already absorb shooting, turnovers, and rebounding, so our results show that the ratings summarize those skills, not that the skills are unimportant. The model therefore describes a season better than it prescribes improvements. Second, with one season of 30 teams and predictors selected on the same data we cross-validated on, our 0.042 RMSE is likely optimistic, and all findings are associations rather than causal effects.\nA natural next step is to select predictors on earlier seasons and test them on 2025–26, to see whether the same predictors are chosen and whether the prediction error holds up."
+    "text": "What this means\nOffensive rating, defensive rating, and effective field goal percentage best predict a team’s winning percentage, explaining about 95% of the variation across the 30 teams; once they are in the model, pace, turnovers, and rebounding add nothing detectable. Each point per 100 possessions of defensive rating is associated with about 2.2 wins over a season, and each point of offensive rating with about 1.7. Defensive rating is our strongest result, holding up under OLS, subset selection, and every Bayesian prior, while the evidence for eFG% is weak (p = 0.052). The spline also suggests diminishing returns to offense among the league’s best teams, where defense appears to separate contenders.\nTwo limitations matter most. First, offensive and defensive rating already absorb shooting, turnovers, and rebounding, so our results show that the ratings summarize those skills, not that the skills are unimportant. The model therefore describes a season better than it prescribes improvements. Second, with one season of 30 teams and predictors selected on the same data we cross-validated on, our 0.042 RMSE is likely optimistic, and all findings are associations rather than causal effects.\nA natural next step is to select predictors on earlier seasons and test them on 2025–26 to see whether the same predictors are chosen and whether the prediction error holds up."
   },
   {
     "objectID": "index.html#data-and-code",
