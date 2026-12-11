@@ -72,15 +72,15 @@ kable(coef_table,
       digits    = c(0, 4, 4, 2, 0, 1),
       col.names = c("Predictor", "Estimate", "Std. Error", "t", "p-value", "VIF"),
       caption   = "Baseline model: coefficients and variance inflation factors")
-glance(baseline_model) %>%
-  mutate(
-    F_test  = sprintf("F(%d, %d) = %.2f", df, df.residual, statistic),
-    p.value = format.pval(p.value, digits = 2, eps = 0.001)
-  ) %>%
-  select(r.squared, adj.r.squared, F_test, p.value) %>%
-  kable(digits    = 3,
-        col.names = c("R²", "Adjusted R²", "Overall F-test", "p-value"),
-        caption   = "Baseline model (7 predictors): overall fit")
+#glance(baseline_model) %>%
+#  mutate(
+#    F_test  = sprintf("F(%d, %d) = %.2f", df, df.residual, statistic),
+#    p.value = format.pval(p.value, digits = 2, eps = 0.001)
+#  ) %>%
+#  select(r.squared, adj.r.squared, F_test, p.value) %>%
+#  kable(digits    = 3,
+#        col.names = c("R²", "Adjusted R²", "Overall F-test", "p-value"),
+#        caption   = "Baseline model (7 predictors): overall fit")
 ```
 
 ## Going beyond the baseline
@@ -226,12 +226,12 @@ nspline_ortg <- lm(
   Winning_Percentage ~ ns(Offensive_Rating, knots = nba_knots),
   data = nba
 )
-data.frame(
-  Model  = c("Linear", "Natural Spline"),
-  R2     = c(summary(linear_ortg)$r.squared,  summary(nspline_ortg)$r.squared),
-  Adj_R2 = c(summary(linear_ortg)$adj.r.squared, summary(nspline_ortg)$adj.r.squared)
-)
-anova(linear_ortg, nspline_ortg)
+#data.frame(
+#  Model  = c("Linear", "Natural Spline"),
+#  R2     = c(summary(linear_ortg)$r.squared,  summary(nspline_ortg)$r.squared),
+#  Adj_R2 = c(summary(linear_ortg)$adj.r.squared, summary(nspline_ortg)$adj.r.squared)
+#)
+#anova(linear_ortg, nspline_ortg)
 
 grid <- data.frame(Offensive_Rating = seq(min(nba$Offensive_Rating),
                                           max(nba$Offensive_Rating),
