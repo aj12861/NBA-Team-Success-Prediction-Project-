@@ -8,7 +8,7 @@
 
 <meta name="author" content="Aiden Johnson &amp; Zane Gray">
 <meta name="dcterms.date" content="2026-12-10">
-<meta name="description" content="Measuring how statistics such as offensive/defensive ratings, eFG%, rebounding, pace, and turnovers affect winning.">
+<meta name="description" content="Measuring how statistics such as offensive/defensive ratings, eFG%, rebounding, pace, and turnovers are related to winning.">
 
 <title>NBA Team Winning Percentage Prediction – STAT 330 Portfolio</title>
 <style>
@@ -2763,7 +2763,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Measuring how statistics such as offensive/defensive ratings, eFG%, rebounding, pace, and turnovers affect winning.
+    Measuring how statistics such as offensive/defensive ratings, eFG%, rebounding, pace, and turnovers are related to winning.
   </div>
 </div>
 
@@ -2795,7 +2795,7 @@ window.Quarto = {
 <p><strong>Narrative word count:</strong> 1200</p>
 <section id="the-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-question">The question</h2>
-<p><strong>Which team statistics best predict a team’s performance in a particular season?</strong></p>
+<p><strong>Which team statistics best predict a team’s winning percentage in a particular season?</strong></p>
 <p>Winning is the main goal in basketball, so we want to identify which team statistics best predict a team’s winning percentage in a season. Our audience is the general managers of the 30 NBA teams, who want the most effective ways to improve their teams and win more games.</p>
 <p>We used public data from Basketball-Reference, so there are no privacy or ethical concerns. The observational unit is an NBA team in the 2025–26 regular season, and all 30 teams are included. The response is winning percentage (wins / 82 games). Our seven predictors are offensive and defensive rating, offensive effective field goal percentage, pace, offensive turnover percentage, and offensive and defensive rebound percentage. Together they capture overall efficiency, shooting, ball security, rebounding, and tempo: the main ways a team gains possessions and turns them into points.</p>
 <p>Three limitations stand out. Injuries to key players are unpredictable and can distort team statistics, shooting variance is largely random, and our sample is small: one season and 30 teams.</p>
@@ -2803,7 +2803,7 @@ window.Quarto = {
 <section id="what-the-baseline-shows" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-baseline-shows">What the baseline shows</h2>
 <p><strong>We started with a baseline model that regressed winning percentage on all seven predictors.</strong></p>
-<p>The baseline model has very high <span class="math inline">\(R^2\)</span> and adjusted <span class="math inline">\(R^2\)</span> values, 0.952 and 0.936 respectively. This shows that the model explains approximately 95% of the variation in winning percentage. Something interesting is that only the defensive rating predictor has a significant p-value, while the overall F-test is very significant, <span class="math inline">\((F(7,22) = 61.87, p &lt; 0.001)\)</span>. A key limitation of this baseline model is multicollinearity, especially with the predictors of offensive rating <span class="math inline">\((\text{VIF} \approx 20.6)\)</span> and the offensive effective field goal percentage <span class="math inline">\((\text{VIF} \approx 10.8)\)</span>, both above the common VIF threshold of 10. This makes logical sense because offensive rating is largely built from effective field goal percentage, turnovers, and offensive rebounding, so those predictors compete for the same signal. This helps explain why none of the offensive predictors were significant, even though offense clearly matters for winning. We could improve upon this model by comparing the full model with a simpler model that uses fewer predictors. This could help decide whether the model can explain team winning percentage with fewer, more efficient, and interpretable variables.</p>
+<p>The baseline model fit well <span class="math inline">\((R^2 = 0.952,\ \text{adjusted} \ R^2 = 0.936; \ F(7, 22) = 61.87, \ p &lt; 0.001)\)</span>, but only defensive rating was individually significant. This pattern points to multicollinearity: offensive rating ($\text{VIF} \approx 20.6$) and offensive eFG% ($\text{VIF} \approx 10.8$) both exceed the common threshold of 10, because offensive rating is largely built from shooting, turnovers, and offensive rebounding. These predictors compete for the same signal, which helps explain why no offensive predictor was significant even though offense clearly matters for winning. This motivated testing whether a simpler model could perform as well.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -2817,7 +2817,7 @@ window.Quarto = {
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(leaps)</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Load NBA data</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>nba <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;C:/Users/ajohn/OneDrive/Desktop/Johnson - BYU/Johnson - Fall 2026/STAT 330/Final Project/NBA Team Success Prediction/nba_team_stats_2025_26.csv&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>nba <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/nba_team_stats_2025_26.csv&quot;</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>       <span class="fu">mutate</span>(</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">Winning_Percentage =</span> Wins <span class="sc">/</span> (Wins <span class="sc">+</span> Losses)</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>             )</span>
@@ -3002,10 +3002,10 @@ window.Quarto = {
 </section>
 <section id="going-beyond-the-baseline" class="level2">
 <h2 class="anchored" data-anchor-id="going-beyond-the-baseline">Going beyond the baseline</h2>
-<p>To improve on the baseline, we used two complementary models: one selected by best subsets selection with BIC, which selects a simplified model, and a natural cubic spline model, which makes a more flexible one.</p>
+<p>To improve on the baseline, we used two complementary modeling approaches: best subsets selection with BIC, which simplifies the model, and a natural cubic spline, which makes a more flexible one.</p>
 <section id="are-there-any-redundant-predictors-in-our-baseline-model-that-can-be-omitted" class="level3">
 <h3 class="anchored" data-anchor-id="are-there-any-redundant-predictors-in-our-baseline-model-that-can-be-omitted">Are there any redundant predictors in our baseline model that can be omitted?</h3>
-<p>Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. AIC, AICc, BIC, adjusted R², Mallows’ Cp, and both LOOCV and k-fold RMSE all favored three predictors: offensive rating, defensive rating, and offensive eFG%. That model had a lower LOOCV RMSE than the full model (0.042 vs. 0.050) and a higher adjusted R² (0.945 vs. 0.936), and a nested F-test found no evidence that pace, turnovers, or rebounding add anything (F = 0.09, p = 0.98). Removing the extra predictors eliminated the collinearity (all VIFs below 3.5) and made offensive rating clearly significant (p &lt; 0.001), while the defensive rating coefficient stayed at −0.0265. Allowing one more point per 100 possessions is associated with about a 2.7 percentage point drop in winning percentage. The case for eFG% is the weakest part of this result (p = 0.052), so it should be treated as suggestive.</p>
+<p>Offensive rating (VIF 20.6) and offensive eFG% (VIF 10.8) were the redundant pair in the baseline, so we tested whether a smaller model could do the same job. AIC, AICc, BIC, adjusted <span class="math inline">\(R^2\)</span>, and both LOOCV and k-fold RMSE all favored three predictors: offensive rating, defensive rating, and offensive eFG%. That model had a lower LOOCV RMSE than the full model (0.042 vs. 0.050) and a higher adjusted R² (0.945 vs. 0.936), and a nested F-test found no evidence that pace, turnovers, or rebounding add anything (F = 0.09, p = 0.98). Removing the extra predictors eliminated the collinearity (all VIFs below 3.5) and made offensive rating clearly significant (p &lt; 0.001), while the defensive rating coefficient stayed at −0.0265. Allowing one more point per 100 possessions is associated with about a 2.7 percentage point drop in winning percentage. The case for eFG% is the weakest part of this result (p = 0.052), so it should be treated as suggestive.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -3593,8 +3593,8 @@ Chisquare = 0.02071792, Df = 1, p = 0.88555</code></pre>
 </section>
 <section id="what-does-flexibility-bring-to-the-table" class="level3">
 <h3 class="anchored" data-anchor-id="what-does-flexibility-bring-to-the-table">What does flexibility bring to the table?</h3>
-<p>For the natural cubic splines model, we regressed winning percentage on offensive rating alone because our sample size is only 30 observations. Doing a natural cubic spline model with all seven predictors and the two interior knots would have left only 8 degrees of freedom for the residuals which would have led to overfitting and an ineffective model. As such, we decided to use only the one predictor, and that left us with 26 degrees of freedom for the residual: a far more reasonable ratio of observations to parameters.</p>
-<p>We placed interior knots at the 33rd and 67th percentiles of offensive rating (114.4 and 117.5), so each spline segment is supported by about ten teams. The spline fit significantly better than the linear model <span class="math inline">\((F(2, 26) = 4.80, p = 0.017)\)</span> and raised adjusted <span class="math inline">\(R^2\)</span> from 0.775 to 0.823. The fitted curve is S-shaped: winning percentage rises slowly among the weakest offenses, most steeply in the middle of the league, and levels off at the top. Moving from an offensive rating of 115.7 to 117.6 is associated with a 0.12 increase in winning percentage, <span class="math inline">\((\approx \text{+10 wins})\)</span>, while moving from 119.6 to 122.6 is associated with almost no increase. Among elite offenses, defense likely becomes the differentiator: the Thunder (7th in offense, 1st in defense) had a 0.78 winning percentage, while the Hornets (5th in offense, 12th in defense) were at 0.54.</p>
+<p>We fit the spline on offensive rating alone: with only 30 teams, splining all seven predictors would leave just 8 residual degrees of freedom, while one predictor leaves 26.</p>
+<p>We placed interior knots at the 33rd and 67th percentiles of offensive rating (114.4 and 117.5), so each spline segment is supported by about ten teams. The spline fit significantly better than the linear model <span class="math inline">\((F(2, 26) = 4.80, p = 0.017)\)</span> and raised adjusted <span class="math inline">\(R^2\)</span> from 0.775 to 0.823. The fitted curve is S-shaped: winning percentage rises slowly among the weakest offenses, most steeply in the middle of the league, and levels off at the top. Moving from an offensive rating of 115.7 to 117.6 is associated with a 0.12 increase in winning percentage <span class="math inline">\((\approx \text{+10 wins})\)</span>, while moving from 119.6 to 122.6 is associated with almost no increase. Among elite offenses, defense likely becomes the differentiator: the Thunder (7th in offense, 1st in defense) had a 0.78 winning percentage, while the Hornets (5th in offense, 12th in defense) were at 0.54.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -3858,7 +3858,7 @@ Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&
 <li><strong>Data:</strong> <a href="https://www.basketball-reference.com/leagues/NBA_2026.html#all_advanced-team" class="uri">https://www.basketball-reference.com/leagues/NBA_2026.html#all_advanced-team</a></li>
 <li><strong>Repository:</strong> <a href="https://aj12861.github.io/NBA-Team-Success-Prediction-Project-/" class="uri">https://aj12861.github.io/NBA-Team-Success-Prediction-Project-/</a></li>
 <li><a href="./ai-use.html">AI-use record</a></li>
-<li><strong>Other sources:</strong> Cite package documentation, articles, code, and other sources that materially informed the work.</li>
+<li><strong>Other sources:</strong> R packages: readr, tidyverse, dplyr, splines, broom, knit, car, and leaps</li>
 </ul>
 
 
