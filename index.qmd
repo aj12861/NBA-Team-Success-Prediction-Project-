@@ -362,6 +362,6 @@ A natural next step is to select predictors on earlier seasons and test them on 
 ## Data and code
 
 - **Data:** <https://www.basketball-reference.com/leagues/NBA_2026.html#all_advanced-team>
-- **Repository:** <https://aj12861.github.io/NBA-Team-Success-Prediction-Project-/>
+- **Repository:** <https://github.com/aj12861/NBA-Team-Success-Prediction-Project->
 - [AI-use record](ai-use.qmd)
 - **Other sources:** R packages: readr, tidyverse, dplyr, splines, broom, knit, car, and leaps

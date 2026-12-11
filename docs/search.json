@@ -95,7 +95,7 @@
     "href": "index.html#data-and-code",
     "title": "NBA Team Winning Percentage Prediction",
     "section": "Data and code",
-    "text": "Data and code\n\nData: https://www.basketball-reference.com/leagues/NBA_2026.html#all_advanced-team\nRepository: https://aj12861.github.io/NBA-Team-Success-Prediction-Project-/\nAI-use record\nOther sources: R packages: readr, tidyverse, dplyr, splines, broom, knit, car, and leaps"
+    "text": "Data and code\n\nData: https://www.basketball-reference.com/leagues/NBA_2026.html#all_advanced-team\nRepository: https://github.com/aj12861/NBA-Team-Success-Prediction-Project-\nAI-use record\nOther sources: R packages: readr, tidyverse, dplyr, splines, broom, knit, car, and leaps"
   },
   {
     "objectID": "ai-use.html#our-decisions",
