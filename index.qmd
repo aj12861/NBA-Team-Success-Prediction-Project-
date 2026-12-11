@@ -1,9 +1,9 @@
 ---
 title: "NBA Team Success Prediction"
-subtitle: "Using team statistics to predict overall win totals"
+subtitle: "Using team statistics to predict winning percentage"
 author: "Aiden Johnson & Zane Gray"
 date: last-modified
-description: "Replace with a brief description for link previews."
+description: "Measuring how statistics such as offensive/defensive ratings, eFG%, rebounding, pace, and turnovers affect winning."
 ---
 
 **Narrative word count:** Replace with a number from 750 to 1,000.
