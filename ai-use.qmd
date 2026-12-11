@@ -8,7 +8,7 @@ author: "Aiden Johnson & Zane Gray"
 
 **ClaudeAI: 11/9/2026**
 
-**Our research question is: What best predicts a teams performance in a particular season? Our baseline model was built with seven predictors: Offensive/Defensive ratings, eFG percentage, Offensive turnover percentage, offensive/defensive rebound percentages, and pace. Our response variable was winning percentage. Our baseline result was that with the fitted model, the predictors accounted for around 93 to 95 percent of the data with and R\^2 of around 0.952 and an adjusted R\^2 of around 0.936. One main limitation with this core model is the fact that there could be some redundant predictors and we want to find whether or not each predictor is useful in our model.**
+Our research question is: What best predicts a teams performance in a particular season? Our baseline model was built with seven predictors: Offensive/Defensive ratings, eFG percentage, Offensive turnover percentage, offensive/defensive rebound percentages, and pace. Our response variable was winning percentage. Our baseline result was that with the fitted model, the predictors accounted for around 93 to 95 percent of the data with and R\^2 of around 0.952 and an adjusted R\^2 of around 0.936. One main limitation with this core model is the fact that there could be some redundant predictors and we want to find whether or not each predictor is useful in our model.
 
 ## Substantive prompts
 
@@ -64,8 +64,8 @@ Link or cite verification sources where appropriate. A second AI response does n
 
 ## Remaining limitation
 
-**With 30 teams from a single season, our conclusions about which predictors matter are only as stable as that one sample, and the strongest predictors are nearly built into the response. Offensive and defensive rating measure points scored and allowed per 100 possessions, and winning percentage follows almost mechanically from the margin between them. That helps explain why a three-predictor model reaches an adjusted R² of about 0.945, and it means our results describe how well team statistics summarize a season more than which levers a front office could pull to win more games. We also chose our three predictors using the same 30 teams that we then cross-validated on, so the CV RMSE of about 0.042 is likely a little optimistic for a new season. The Bayesian analysis cannot fix either problem: it quantifies uncertainty within this sample, but a different season could shift which predictors look useful. A sensible next step is to repeat the analysis on earlier seasons and check whether defensive rating and the same two offensive measures are selected again.**
+With 30 teams from a single season, our conclusions about which predictors matter are only as stable as that one sample, and the strongest predictors are nearly built into the response. Offensive and defensive rating measure points scored and allowed per 100 possessions, and winning percentage follows almost mechanically from the margin between them. That helps explain why a three-predictor model reaches an adjusted R² of about 0.945, and it means our results describe how well team statistics summarize a season more than which levers a front office could pull to win more games. We also chose our three predictors using the same 30 teams that we then cross-validated on, so the CV RMSE of about 0.042 is likely a little optimistic for a new season. The Bayesian analysis cannot fix either problem: it quantifies uncertainty within this sample, but a different season could shift which predictors look useful. A sensible next step is to repeat the analysis on earlier seasons and check whether defensive rating and the same two offensive measures are selected again.
 
 ## Other AI use, if any
 
-**We used AI to proofread and check for any needed corrections after finishing the analysis.**
+We used AI to proofread and check for any needed corrections after finishing the analysis.
